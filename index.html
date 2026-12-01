@@ -62,7 +62,7 @@ details.t>summary:hover{background:rgba(255,255,255,.03)}
 .tn{font:500 .72rem "JetBrains Mono";color:var(--slate);width:18px}
 .res{display:flex;flex-wrap:wrap;gap:6px;padding:2px 16px 12px 86px}
 .res a{font:600 .76rem "Hanken Grotesk";padding:5px 10px;border-radius:8px;border:1px solid var(--line);color:#cdd9ef;text-decoration:none;display:flex;gap:6px;align-items:center}
-.res a.soon{opacity:.5;cursor:pointer;background:transparent}.res a.soon:hover{opacity:.8}
+.res a.soon{color:#9fb0cc;border-style:dashed;cursor:pointer;background:transparent}.res a.soon:hover{color:var(--txt)}
 .res a.ok{border-color:rgba(240,169,58,.45);color:var(--txt)}.res a.ok:hover{background:rgba(240,169,58,.14)}
 .res .rt{width:100%;font:500 .66rem "JetBrains Mono";letter-spacing:.08em;text-transform:uppercase;color:var(--slate);margin-top:4px}
 .cnt{margin-left:auto;font:500 .66rem "JetBrains Mono";color:var(--slate);white-space:nowrap}
@@ -80,7 +80,8 @@ body.nogl .dock.hide{opacity:0;pointer-events:none}
 .card h3{font:700 .98rem "Sora"}.card p{color:var(--slate);font-size:.86rem;margin-top:4px}
 .badge{display:inline-block;font:600 .7rem "JetBrains Mono";padding:3px 8px;border-radius:6px;background:rgba(240,169,58,.15);color:#ffd79a;margin-top:8px}
 .chem{font:500 .74rem "JetBrains Mono";color:#9fb2d4;padding:12px 24px;border-top:1px solid var(--line)}
-.nav a{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;color:var(--txt);text-decoration:none;cursor:pointer}
+.nav button{width:100%;background:transparent;font:inherit;text-align:left}.nav .gs{display:block}
+.nav a,.nav button{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;color:var(--txt);text-decoration:none;cursor:pointer}
 .nav .dot{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
 .hint{position:fixed;right:30px;bottom:28px;z-index:10;font:500 .72rem "JetBrains Mono";color:var(--slate);pointer-events:none}
 .infoB{position:fixed;left:26px;bottom:24px;z-index:12;border:1px solid var(--line);background:rgba(10,17,34,.7);backdrop-filter:blur(10px);color:var(--txt);
@@ -88,9 +89,15 @@ body.nogl .dock.hide{opacity:0;pointer-events:none}
 .legend{position:fixed;left:26px;bottom:70px;z-index:25;width:min(380px,calc(100% - 32px));max-height:70vh;overflow:auto;padding:18px 20px;border-radius:16px;
   background:var(--panel);backdrop-filter:blur(16px);border:1px solid var(--line);font-size:.84rem;color:#cdd9ef;opacity:0;transform:translateY(10px);pointer-events:none;transition:.3s}
 .legend.open{opacity:1;transform:none;pointer-events:auto}
-.legend h4{font:700 .95rem "Sora";color:var(--txt);margin-bottom:8px}.legend p{margin:8px 0;line-height:1.45}.legend b{color:var(--txt)}
+.legend h2{font:700 .95rem "Sora";color:var(--txt);margin-bottom:8px}.legend p{margin:8px 0;line-height:1.45}.legend b{color:var(--txt)}
 .legend .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
 .legend .note{font:500 .72rem "JetBrains Mono";color:var(--slate);border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+.pauseB{position:fixed;left:150px;bottom:24px;z-index:12;width:38px;height:38px;border:1px solid var(--line);background:rgba(10,17,34,.7);backdrop-filter:blur(10px);color:var(--txt);border-radius:999px;cursor:pointer;font:700 .8rem "Hanken Grotesk"}
+:focus-visible{outline:2px solid #f0a93a;outline-offset:2px}
+.dock.hide{visibility:hidden}
+body.nogl .pauseB{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+@media (max-width:400px){.infoB .t{display:none}}
 .dock{display:none}
 @media (max-width:700px){.hint{display:none}.bar{padding:14px 16px}.bar button{display:none}
   .lab{font-size:.7rem;padding:4px 9px}
@@ -106,24 +113,28 @@ body.nogl .dock.hide{opacity:0;pointer-events:none}
   .dock .dot{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);flex:none}
   details.t>summary{padding-left:20px}.res{padding-left:48px}
   .infoB{left:auto;right:14px;top:16px;bottom:auto}.legend{left:16px;top:64px;bottom:auto}
-  body.focus .infoB{display:none}}
+  .pauseB{left:auto;right:14px;top:60px;bottom:auto}
+  body.focus .infoB,body.focus .pauseB{display:none}
+  .bar{padding-right:140px}}
+@media (max-width:400px){.bar{padding-right:66px}}
 </style>
 </head>
 <body>
-<div id="stage"></div>
-<div class="labels" id="labels"></div>
-<div class="bar"><div class="brand">Perpauer Martin · <b>Kémia</b><small>kémia középiskolásoknak</small></div><button id="menuBtn">☰ Menü</button></div>
-<nav class="dock" id="dock"></nav>
-<button class="infoB" id="infoB">ⓘ Mit látsz?</button>
-<div class="legend" id="legend"><h4>Mit látsz? — csak számolt valóság</h4>
+<header class="bar"><h1 class="brand">Perpauer Martin · <b>Kémia</b> <small>kémia középiskolásoknak</small></h1><button id="menuBtn" aria-controls="drawer">☰ Menü</button></header>
+<main id="main"><div id="stage"></div>
+<div class="labels" id="labels" aria-hidden="true"></div>
+<nav class="dock" id="dock" aria-label="Fő menü"></nav>
+<button class="infoB" id="infoB" aria-expanded="false" aria-controls="legend" aria-label="Mit látsz? – a molekula magyarázata"><span aria-hidden="true">ⓘ</span><span class="t"> Mit látsz?</span></button>
+<button class="pauseB" id="pauseB" aria-pressed="false">❚❚</button>
+<div class="legend" id="legend" role="region" aria-labelledby="legendT"><h2 id="legendT">Mit látsz? — csak számolt valóság</h2>
 <p><b>Üvegszerű burok:</b> ahol az elektronsűrűség 0,002 e/bohr³-re csökken. Ez a molekula valódi „mérete” (kb. a van der Waals-határ) — ide ér el egy másik molekula.</p>
 <p><b>Belső alak:</b> a 0,15 e/bohr³ sűrűségű felület. A kötések ott vannak, ahol a sűrűség két atom között összeér — ezért nincsenek külön pálcikák. A vastagabb „nyak” erősebb kötést jelent: a gyűrű C–C kötései vastagabbak, mint a lánc egyes kötései. Színek (konvenció): <span class="sw" style="background:#8a93a8"></span>C <span class="sw" style="background:#ff5a6a"></span>O <span class="sw" style="background:#5b86ff"></span>N <span class="sw" style="background:#eef3fb"></span>H</p>
 <p><b>Villódzó pontok:</b> a 60 vegyértékelektron lehetséges helyei a számolt valószínűség (|ψ|²) szerint. Az elektron nem kering pályán: minden felvillanás egy lehetséges „pillanatkép”. <span class="sw" style="background:#4fd8ff"></span><b>Kék pontok:</b> a delokalizált π-elektronok a gyűrű síkja fölött és alatt.</p>
 <p><b>Háttér:</b> vízmolekulák (O–H 0,96 Å, 104,5°) rendezetlen hőmozgásban (Brown-mozgás). A felvillanó szaggatott vonal hidrogénkötés (H···O &lt; 2,6 Å) — a valóságban is folyton felbomlik és újraképződik.</p>
 <p class="note">Az idő erősen lelassítva (a valódi mozgás pikoszekundumos). Számítás: atomi Slater-pályák összege (promolekula-közelítés), π-rész: Hückel-MO; geometria: MMFF94.</p></div>
-<div class="toast" id="toast"></div>
-<div class="hint">kattints egy régióra · húzással forgathatod</div>
-<aside class="drawer" id="drawer"><div class="dh"><div class="k" id="dk"></div><h2 id="dt"></h2><p id="ds"></p><button class="x" id="dx">✕</button></div><div class="db" id="db"></div><div class="chem" id="dc"></div></aside>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="hint" aria-hidden="true">kattints egy régióra · húzással forgathatod</div></main>
+<div class="drawer" id="drawer" role="dialog" aria-labelledby="dt"><div class="dh"><div class="k" id="dk"></div><h2 id="dt">Menü</h2><p id="ds"></p><button class="x" id="dx" aria-label="Bezárás">✕</button></div><div class="db" id="db"></div><div class="chem" id="dc"></div></div>
 <script src="assets/anyagok.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -172,8 +183,8 @@ function openDrawer(r){const o=SEC[r];drawer.style.setProperty('--c',o.c);docume
   document.getElementById('ds').textContent=o.sub;document.getElementById('dc').textContent='⚗ '+o.chem;db.innerHTML=body(r);db.querySelectorAll('.num').forEach(n=>n.style.setProperty('--c',o.c));drawer.classList.add('open');}
 function menuDrawer(){drawer.style.setProperty('--c','#43d9e8');document.getElementById('dk').textContent='navigáció';document.getElementById('dt').textContent='Menü';
   document.getElementById('ds').textContent='Ugyanaz, mint a molekula — csak listában.';document.getElementById('dc').textContent='';
-  db.innerHTML='<div class="nav">'+ORDER.map(r=>`<a data-r="${r}" style="--c:${SEC[r].c}"><span class="dot"></span><span><b>${SEC[r].label}</b><div class="gs">${SEC[r].sub}</div></span></a>`).join('')+'</div>';
-  db.querySelectorAll('a[data-r]').forEach(a=>a.onclick=()=>go(a.dataset.r));drawer.classList.add('open');}
+  db.innerHTML='<div class="nav">'+ORDER.map(r=>`<button type="button" data-r="${r}" style="--c:${SEC[r].c}"><span class="dot"></span><span><b>${SEC[r].label}</b><span class="gs">${SEC[r].sub}</span></span></button>`).join('')+'</div>';
+  db.querySelectorAll('button[data-r]').forEach(a=>a.onclick=()=>go(a.dataset.r));drawer.classList.add('open');}
 function openGrade(g){db.querySelectorAll('details.g').forEach(d=>d.open=(+d.dataset.g===g));db.querySelector(`details.g[data-g="${g}"]`)?.scrollIntoView({behavior:'smooth',block:'start'});}
 document.getElementById('dx').onclick=()=>go(null);
 const dock=document.getElementById('dock');
@@ -183,13 +194,31 @@ const legend=document.getElementById('legend');document.getElementById('infoB').
 
 document.getElementById('menuBtn').onclick=()=>{go(null,true);menuDrawer();};
 
+/* ---------- akadálymentesség ---------- */
+let paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pauseB=document.getElementById('pauseB'),infoB=document.getElementById('infoB'),menuB=document.getElementById('menuBtn');
+function setPaused(p){paused=p;pauseB.setAttribute('aria-pressed',String(p));pauseB.setAttribute('aria-label',p?'Animáció indítása':'Animáció megállítása');pauseB.textContent=p?'▶':'❚❚';}
+setPaused(paused);pauseB.onclick=()=>setPaused(!paused);
+function setLegend(o){legend.classList.toggle('open',o);infoB.setAttribute('aria-expanded',String(o));}
+infoB.onclick=e=>{e.stopPropagation();setLegend(!legend.classList.contains('open'));};
+let lastFocus=null;drawer.inert=true;
+const dxB=document.getElementById('dx');
+const wrapOpen=f=>function(){if(!drawer.classList.contains('open'))lastFocus=document.activeElement;drawer.inert=false;f.apply(this,arguments);dxB.focus({preventScroll:true});};
+openDrawer=wrapOpen(openDrawer);menuDrawer=wrapOpen(menuDrawer);
+new MutationObserver(()=>{const o=drawer.classList.contains('open');drawer.inert=!o;if(o)return;
+  const ok=el=>el&&el!==document.body&&el.isConnected&&!drawer.contains(el)&&el.getClientRects().length>0;
+  const b=ok(lastFocus)?lastFocus:ok(menuB)?menuB:dock.querySelector('button');if(b&&!drawer.contains(document.activeElement)&&document.activeElement!==document.body)return;if(b)b.focus({preventScroll:true});
+}).observe(drawer,{attributes:true,attributeFilter:['class']});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;
+  if(legend.classList.contains('open')){setLegend(false);infoB.focus();}else if(drawer.classList.contains('open'))go(null);});
+db.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.soon')){e.preventDefault();toast('Ez az anyag hamarosan felkerül az oldalra.');}});
 /* ---------- WebGL nélkül: listás nézet ---------- */
 const GL=(()=>{try{const c=document.createElement('canvas');return !!(window.THREE&&window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')));}catch(e){return false;}})();
 if(!GL){document.body.classList.add('nogl');throw new Error('WebGL nem érhető el – listás nézet');}
 /* ---------- jelenet ---------- */
 const stage=document.getElementById('stage');
 const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(innerWidth,innerHeight);
-ren.outputEncoding=THREE.sRGBEncoding;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=.95;stage.appendChild(ren.domElement);
+ren.outputEncoding=THREE.sRGBEncoding;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=.95;stage.appendChild(ren.domElement);ren.domElement.setAttribute('role','img');ren.domElement.setAttribute('aria-label','Forgatható 3D molekulamodell. A részei a menüpontok: Tananyag, Interaktív, Gyakorló, Versenyek, A tanárról – ugyanezek a Menü gombbal is elérhetők.');
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(MOB?50:36,innerWidth/innerHeight,.1,100);
 const HOME=new THREE.Vector3(0,.2,MOB?21:15.2);cam.position.copy(HOME);
 if(MOB)cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*.11,innerWidth,innerHeight);
@@ -323,7 +352,7 @@ function paint(){U.hov.value=ORDER.indexOf(hover);U.foc.value=ORDER.indexOf(focu
   gchips.forEach(g=>g.d.classList.toggle('show',focus==='ring'));
   dock.classList.toggle('hide',!!focus);}
 function goTo(target,dist){const fromT=ctl.target.clone(),fromP=cam.position.clone(),dir=fromP.clone().sub(fromT).normalize(),toP=target.clone().add(dir.multiplyScalar(dist));
-  const t0=performance.now();tween=now=>{const k=Math.min((now-t0)/1400,1),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;ctl.target.lerpVectors(fromT,target,e);cam.position.lerpVectors(fromP,toP,e);return k>=1;};}
+  const t0=performance.now();tween=now=>{const k=Math.min((now-t0)/(paused?1:1400),1),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;ctl.target.lerpVectors(fromT,target,e);cam.position.lerpVectors(fromP,toP,e);return k>=1;};}
 const offsetX=()=>innerWidth>700?1.6:0; // a fiók mellett balra tolva
 function select(r,silent){focus=r;
   if(r){const wp=regs[r].c.clone().applyMatrix4(mol.matrixWorld);const side=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0).multiplyScalar(offsetX()*(r==='ring'?1:.7));
@@ -337,10 +366,10 @@ ren.domElement.addEventListener('pointerup',ev=>{if(!down||Math.hypot(ev.clientX
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;if(MOB)cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*.11,innerWidth,innerHeight);cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight);});
 
 go=select;
-ren.domElement.addEventListener('pointerdown',()=>legend.classList.remove('open'));
+ren.domElement.addEventListener('pointerdown',()=>setLegend(false));
 /* ---------- ringatás + render ---------- */
-const clock=new THREE.Clock();let lastT=0;
-(function loop(now){requestAnimationFrame(loop);const t=clock.getElapsedTime();
+const clock=new THREE.Clock();let lastT=0,simT=0;
+(function loop(now){requestAnimationFrame(loop);const dtt=clock.getDelta();if(!paused)simT+=dtt;const t=simT;
   rockAmp+=((focus?.35:1)-rockAmp)*.02;
   rock.rotation.set(.10*Math.sin(t*.21)*rockAmp,.32*Math.sin(t*.16)*rockAmp,.05*Math.sin(t*.27)*rockAmp);
   rock.position.y=.08*Math.sin(t*.4);
