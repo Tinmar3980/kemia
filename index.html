@@ -3,6 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Prezentációk, jegyzetek és munkafüzetek kémiából, 1–4. osztály – Perpauer Martin">
+<meta name="theme-color" content="#060b17">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tinmar3980.github.io/kemia/">
+<meta property="og:title" content="Perpauer Martin · Kémia középiskolásoknak">
+<meta property="og:description" content="Prezentációk, jegyzetek és munkafüzetek, 1–4. osztály.">
+<meta property="og:image" content="https://tinmar3980.github.io/kemia/assets/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="hu_HU">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <title>Perpauer Martin · Kémia középiskolásoknak</title>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -130,7 +143,7 @@ const SEC={
  oh1:{label:"Versenyek",k:"4-hidroxil csoport",sub:"Felkészítés, kutatómunkák, eredmények",c:"#ff6b8a",atoms:[7],chem:"a két szomszédos –OH együtt: katechol — fémionokat „fog meg”"},
  amine:{label:"A tanárról",k:"aminocsoport",sub:"Perpauer Martin — biokémikus, kémiatanár",c:"#8fb0ff",atoms:[0],chem:"–NH₂ — a vér pH-ján protonált: –NH₃⁺"}};
 const ORDER=["ring","oh2","chain","oh1","amine"];
-const GRADE_ATOMS=[4,5,6,8]; // a gyűrű 4 szénatomja = 1–4. osztály
+const GRADE_ATOMS=[5,4,3,10]; // a gyűrű 4 szénatomja = 1–4. osztály
 const EL={C:{c:0x2a3142,r:.32},N:{c:0x2f5cff,r:.30},O:{c:0xe8253c,r:.28},H:{c:0xdfe7f5,r:.13}};
 
 /* ---------- anyagok (assets/anyagok.js) ---------- */
@@ -298,7 +311,7 @@ function moveWaters(dt){const sq=Math.sqrt(dt);
 const labelsEl=document.getElementById('labels');const regs={};
 const molCenter=D.atoms.reduce((s,a)=>s.add(V(a.p)),new THREE.Vector3()).multiplyScalar(1/D.atoms.length);
 ORDER.forEach(r=>{const o=SEC[r],P=o.atoms.map(i=>V(D.atoms[i].p)),c=P.reduce((s,p)=>s.add(p),new THREE.Vector3()).multiplyScalar(1/P.length);
-  const out=r==='ring'?c.clone():c.clone().add(c.clone().sub(molCenter).normalize().multiplyScalar(.95));
+  const out=r==='ring'?c.clone():r==='chain'?new THREE.Vector3(3.01,-2.27,-0.16):c.clone().add(c.clone().sub(molCenter).normalize().multiplyScalar(.95));
   const d=document.createElement('div');d.className='lab';d.textContent=o.label;d.style.setProperty('--c',o.c);labelsEl.appendChild(d);regs[r]={c,out,d};});
 const gchips=GRADE_ATOMS.map((ai,g)=>{const p=V(D.atoms[ai].p),out=p.clone();
   const d=document.createElement('div');d.className='gchip';d.textContent=(g+1)+'.';d.title=GRADES[g].t;d.onclick=()=>openGrade(g);labelsEl.appendChild(d);return{out,d};});
