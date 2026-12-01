@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perpauer Martin · Kémia középiskolásoknak</title>
+<meta name="description" content="Prezentációk, jegyzetek és munkafüzetek kémiából, 1–4. osztály – Perpauer Martin">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('kemia-tema');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#main">Ugrás a tartalomra</a>
+<header class="top"><div class="wrap">
+  <a class="logo" href="./" aria-label="Kezdőlap – Perpauer Martin · Kémia">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#060b17"/><polygon points="32,11.5 49.8,21.8 49.8,42.2 32,52.5 14.2,42.2 14.2,21.8" fill="none" stroke="#f0a93a" stroke-width="4.5" stroke-linejoin="round"/><circle cx="32" cy="32" r="9.6" fill="none" stroke="#4fd8ff" stroke-width="3.2"/></svg>
+    <span>Perpauer Martin · <b>Kémia</b><small>kémia középiskolásoknak</small></span></a>
+  <nav class="nav" aria-label="Fő menü"><a href="#tananyag">Tananyag</a><a href="#gyakorlo">Gyakorló</a><a href="#versenyek">Versenyek</a><a href="#tanar">A tanárról</a></nav>
+  <button class="iconbtn" id="themeBtn" type="button">☾</button>
+</div></header>
+
+<main id="main" class="wrap">
+  <section class="hero" aria-labelledby="h">
+    <div>
+      <p class="eyebrow reveal">Perpauer Martin · 1–4. osztály</p>
+      <h1 id="h" class="reveal"><span>Kémia</span><span class="hl">középiskolásoknak</span></h1>
+      <p class="lead reveal">Prezentációk, jegyzetek és munkafüzetek – osztályonként és témakörönként, telefonról is.</p>
+      <div class="search" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <label for="q" class="skip">Keresés a témakörök között</label>
+        <input id="q" type="search" placeholder="Keresés: pl. puffer, kötések, alkének…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+        <div class="results" id="results" role="listbox" aria-label="Találatok"></div>
+        <p id="srStatus" class="skip" aria-live="polite"></p>
+      </div>
+      <div class="quick" aria-label="Gyors elérés"><a href="osztaly.html?o=1">1. osztály</a><a href="osztaly.html?o=2">2. osztály</a><a href="osztaly.html?o=3">3. osztály</a><a href="osztaly.html?o=4">4. osztály</a></div>
+    </div>
+    <figure class="molcard">
+      <iframe src="../index.html?hero" title="Forgatható 3D molekulamodell (díszítés)" loading="lazy" tabindex="-1"></iframe>
+      <figcaption class="cap"><span>húzd el a forgatáshoz</span><a href="../index.html">3D nézet ↗</a></figcaption>
+    </figure>
+  </section>
+
+  <h2 class="sec" id="tananyag">Tananyag</h2>
+  <div class="bento" id="grades"></div>
+
+  <h2 class="sec" id="gyakorlo">Gyakorlás és felfedezés</h2>
+  <div class="bento">
+    <div class="tile wide" style="--c:var(--g2)"><span class="k">Gyakorló</span><h3>Feladatsorok és kvízek</h3><p>Témakörönként gyakorló feladatok megoldással, ellenőrző-minták.</p><span class="meta"><button type="button" class="pill soon">hamarosan</button></span></div>
+    <div class="tile wide dark" style="--c:#b9a2ff"><span class="k">Interaktív</span><h3>3D modellek, szimulációk</h3><p>Forgatható molekulák, periódusos rendszer, virtuális labor.</p><span class="meta"><a class="pill" href="../index.html">3D molekula ↗</a></span></div>
+  </div>
+
+  <h2 class="sec" id="versenyek">Versenyek</h2>
+  <div class="bento">
+    <div class="tile span2" style="--c:var(--g4)"><span class="k">Karrierépítés-verseny · 2026</span><h3>SpHoiler – 2. helyezés</h3><p>Lila káposzta alapú pH-címke, amely jelzi az élelmiszer frissességét. Diákcsapat munkája.</p></div>
+    <div class="tile" style="--c:var(--g3)"><span class="k">Felkészítés</span><h3>Máriás Vilmos verseny</h3><p>Feladatlapok és megoldókulcsok.</p></div>
+    <div class="tile" style="--c:var(--g1)"><span class="k">Felkészítés</span><h3>Köztársasági verseny</h3><p>Felkészítő anyagok – hamarosan.</p></div>
+  </div>
+
+  <h2 class="sec" id="tanar">A tanárról</h2>
+  <div class="bento">
+    <div class="tile span2"><span class="k">Perpauer Martin</span><h3>Biokémikus, kémiatanár</h3><p>Okleveles biokémikus és gyógyszertechnikus, gimnáziumi kémiatanár Zentán.</p></div>
+    <div class="tile span2"><span class="k">Kérdésed van?</span><h3>Szólj órán vagy írj üzenetet</h3><p>Ha hibát találsz egy anyagban, vagy valami nem világos, jelezd bátran.</p></div>
+  </div>
+</main>
+<footer><div class="wrap"><span>© 2026 Perpauer Martin · Kémia középiskolásoknak</span><span>A fotók forrása a diákon/jegyzetekben feltüntetve (Wikimedia Commons).</span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<script src="../assets/anyagok.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Osztály · Kémia középiskolásoknak</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('kemia-tema');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#main">Ugrás a tartalomra</a>
+<header class="top"><div class="wrap">
+  <a class="logo" href="./" aria-label="Kezdőlap – Perpauer Martin · Kémia">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#060b17"/><polygon points="32,11.5 49.8,21.8 49.8,42.2 32,52.5 14.2,42.2 14.2,21.8" fill="none" stroke="#f0a93a" stroke-width="4.5" stroke-linejoin="round"/><circle cx="32" cy="32" r="9.6" fill="none" stroke="#4fd8ff" stroke-width="3.2"/></svg>
+    <span>Perpauer Martin · <b>Kémia</b><small>kémia középiskolásoknak</small></span></a>
+  <nav class="nav" aria-label="Fő menü"><a href="./#tananyag">Tananyag</a><a href="./#gyakorlo">Gyakorló</a><a href="./#versenyek">Versenyek</a><a href="./#tanar">A tanárról</a></nav>
+  <button class="iconbtn" id="themeBtn" type="button">☾</button>
+</div></header>
+
+<main id="main" class="wrap">
+  <p class="crumb"><a href="./">Kezdőlap</a> › <span id="crumbG"></span></p>
+  <div class="ghead"><h1><span id="gk"></span><br><span id="gt" style="color:var(--ink)"></span></h1><p id="gs"></p></div>
+  <nav class="gtabs" id="gtabs" aria-label="Osztályok"></nav>
+  <div class="filters" role="group" aria-label="Szűrés anyagtípus szerint">
+    <button type="button" data-f="Mind" aria-pressed="true">Mind</button>
+    <button type="button" data-f="Prezentáció" aria-pressed="false">Prezentációk</button>
+    <button type="button" data-f="Jegyzet (PDF)" aria-pressed="false">Jegyzetek</button>
+    <button type="button" data-f="Munkafüzet" aria-pressed="false">Munkafüzetek</button>
+  </div>
+  <div class="topics" id="topics"></div>
+</main>
+<footer><div class="wrap"><span>© 2026 Perpauer Martin · Kémia középiskolásoknak</span><a href="./">← Vissza a kezdőlapra</a></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<script src="../assets/anyagok.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
