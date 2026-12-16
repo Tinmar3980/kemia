@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tanári dokumentáció</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b7a6a">
+<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tg/tg.css">
+<style>
+[hidden]{display:none!important}
+.lock{max-width:380px;margin:8vh auto 0;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px 20px;box-shadow:var(--shadow);display:grid;gap:12px}
+.lock h2{font:700 1.3rem Sora,system-ui,sans-serif}
+.lock p{color:var(--muted);font-size:.95rem}
+.lock input{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;font-size:1.05rem;min-height:48px;width:100%}
+.lock input:focus{border-color:var(--accent);outline:none}
+.lock button{border:0;border-radius:12px;padding:12px;font-weight:700;min-height:48px;background:var(--accent);color:var(--bg)}
+.err{color:var(--bad);font-size:.9rem;min-height:1.2em}
+.grp{margin:18px 0 8px;font:700 1.05rem Sora,system-ui,sans-serif}
+.doc{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.doc .tt{flex:1;min-width:0}
+.doc b{display:block;font-weight:700}
+.doc span{font-size:.82rem;color:var(--muted)}
+.doc button{border:1px solid var(--accent);background:var(--accent-bg);color:var(--accent);border-radius:10px;padding:8px 12px;font-weight:700;min-height:42px;flex:none}
+.doc a.dl{font-size:.8rem;color:var(--muted);flex:none}
+.note{color:var(--muted);font-size:.85rem;margin-top:14px}
+.srch{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;min-height:46px;margin-top:6px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="back" href="../index.html#tanar" aria-label="Vissza a főoldalra">←</a>
+  <h1>Tanári dokumentáció</h1>
+  <button class="ib" id="out" hidden style="width:auto;padding:0 10px;font-weight:700;font-size:.85rem">Kilépés</button>
+</div></header>
+<main id="main">
+  <form class="lock" id="lock">
+    <div style="font-size:2rem" aria-hidden="true">🔒</div>
+    <h2>Tervek és óravázlatok</h2>
+    <p>Globális és operatív tervek, napi óravázlatok (dnevne pripreme) – kémia 1–4. osztály. A dokumentumok titkosítva vannak; a jelszó nélkül nem olvashatók.</p>
+    <label for="pw" style="font-weight:700">Jelszó</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <div class="err" id="err" role="alert"></div>
+    <button type="submit" id="go">Megnyitás</button>
+  </form>
+  <div id="list" hidden></div>
+</main>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const toB64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+let KEY = null, MAN = null;
+async function cfg() { return (await fetch("kulcs.json", { cache: "no-store" })).json(); }
+async function derive(pw) {
+  const c = await cfg();
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(c.salt), iterations: c.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
+}
+async function dec(url) {
+  const buf = new Uint8Array(await (await fetch(url, { cache: "no-store" })).arrayBuffer());
+  return crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, KEY, buf.slice(12));
+}
+async function open1(key) {
+  KEY = key;
+  MAN = JSON.parse(new TextDecoder().decode(await dec("m.bin")));   // rossz jelszónál itt hibát dob (GCM-hitelesítés)
+  try { sessionStorage.setItem("tanar-k", toB64(await crypto.subtle.exportKey("raw", KEY))); } catch (e) {}
+  show();
+}
+function show() {
+  $("#lock").hidden = true; $("#out").hidden = false;
+  const L = $("#list"); L.hidden = false;
+  L.innerHTML = `<p style="color:var(--muted);margin-top:4px">${MAN.cim}</p><input class="srch" id="q" placeholder="Keresés (pl. витамини, 3. разред)" aria-label="Keresés">` +
+    MAN.csoportok.map(g => `<h2 class="grp">${g.nev}</h2>` + g.elemek.map(e =>
+      `<div class="doc" data-s="${(g.nev + " " + e.t).toLowerCase()}"><div class="tt"><b>${e.t}</b><span>${e.s}</span></div>
+        <button data-f="${e.f}" data-n="${e.n}">Megnyitás</button><a class="dl" href="#" data-f="${e.f}" data-n="${e.n}">letöltés</a></div>`).join("")).join("") +
+    `<p class="note">A dokumentumok a böngészőben fejtődnek vissza; a szerveren csak titkosított formában vannak.</p>`;
+  L.querySelectorAll("button[data-f]").forEach(b => b.onclick = () => openDoc(b, false));
+  L.querySelectorAll("a.dl").forEach(a => a.onclick = e => { e.preventDefault(); openDoc(a, true); });
+  $("#q").oninput = e => { const q = e.target.value.toLowerCase().trim();
+    L.querySelectorAll(".doc").forEach(d => d.hidden = q && !q.split(/\s+/).every(w => d.dataset.s.includes(w)));
+    L.querySelectorAll(".grp").forEach(h => { let n = h.nextElementSibling, any = false; while (n && n.classList.contains("doc")) { if (!n.hidden) any = true; n = n.nextElementSibling; } h.hidden = !any; }); };
+}
+async function openDoc(el, download) {
+  const w = download ? null : window.open("", "_blank");          // a kattintáson belül kell megnyitni (felugróablak-blokkoló)
+  const old = el.textContent; el.textContent = "…";
+  try {
+    const blob = new Blob([await dec("d/" + el.dataset.f + ".bin")], { type: "application/pdf" });
+    const url = URL.createObjectURL(blob);
+    if (w) w.location.href = url;
+    else { const a = document.createElement("a"); a.href = url; a.download = el.dataset.n; document.body.appendChild(a); a.click(); a.remove(); }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (e) { if (w) w.close(); alertBox("Nem sikerült megnyitni a dokumentumot."); }
+  el.textContent = old;
+}
+function alertBox(t) { const d = document.createElement("div"); d.className = "fb show no"; d.textContent = t; $("#list").prepend(d); setTimeout(() => d.remove(), 4000); }
+$("#lock").onsubmit = async e => {
+  e.preventDefault(); $("#err").textContent = ""; $("#go").disabled = true; $("#go").textContent = "Ellenőrzés…";
+  try { await open1(await derive($("#pw").value)); }
+  catch (x) { $("#err").textContent = "Hibás jelszó."; $("#pw").select(); }
+  $("#go").disabled = false; $("#go").textContent = "Megnyitás";
+};
+$("#out").onclick = () => { try { sessionStorage.removeItem("tanar-k"); } catch (e) {} location.reload(); };
+(async () => {
+  let k = null; try { k = sessionStorage.getItem("tanar-k"); } catch (e) {}
+  if (k) { try { await open1(await crypto.subtle.importKey("raw", b64(k), "AES-GCM", true, ["decrypt"])); return; } catch (e) {} }
+  $("#pw").focus();
+})();
+</script>
+</body>
+</html>
