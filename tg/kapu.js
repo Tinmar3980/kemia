@@ -3,7 +3,9 @@
 (function () {
   var H = "31f98205da01d64fb94465ebd5ee5323a2a77f8dc26028a64afe25e1c6f6e4d6", K = "tg-kapu";
   var ok = false;
-  try { ok = localStorage.getItem(K) === H || sessionStorage.getItem(K) === H; } catch (e) {}
+  try { localStorage.removeItem(K); } catch (e) {}          // a korábbi, végleges megjegyzés törlése
+  try { ok = sessionStorage.getItem(K) === H; } catch (e) {} // csak az adott böngészőlapon érvényes
+  window.tgKilep = function () { try { sessionStorage.removeItem(K); } catch (e) {} location.href = "../index.html"; };
   if (ok) return;
   var st = document.createElement("style");
   st.id = "kapu-css";
@@ -45,7 +47,7 @@
       var pw = inp.value.trim();
       crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw)).then(function (d) {
         if (hex(d) === H) {
-          try { localStorage.setItem(K, H); } catch (x) { try { sessionStorage.setItem(K, H); } catch (y) {} }
+          try { sessionStorage.setItem(K, H); } catch (x) {}
           box.remove();
           var c = document.getElementById("kapu-css"); if (c) c.remove();
           window.scrollTo(0, 0);
