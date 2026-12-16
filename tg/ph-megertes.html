@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A pH megértése</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b7a6a">
+<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7fb;--surface:#fff;--surface-2:#eef1f7;--ink:#0d1526;--muted:#4b5872;--line:#d9dfeb;
+  --accent:#0b7a6a;--accent-bg:#e3f6f2;--ok:#1b7a3d;--ok-bg:#e4f5e9;--bad:#b3261e;--bad-bg:#fdeceb;
+  --scene:#f9fbfe;--glass:#9fb3cc;--water:#dbe9f7;
+  --shadow:0 1px 2px rgba(13,21,38,.06),0 8px 24px rgba(13,21,38,.06);color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#070c18;--surface:#0e1629;--surface-2:#141e36;--ink:#eaf2ff;--muted:#a3b1cc;--line:#25314d;
+  --accent:#3fdcc0;--accent-bg:#0b2621;--ok:#5fd68a;--ok-bg:#0f2a1a;--bad:#ff8a80;--bad-bg:#2e1214;
+  --scene:#0a1224;--glass:#5d7395;--water:#1b2c4a;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#070c18;--surface:#0e1629;--surface-2:#141e36;--ink:#eaf2ff;--muted:#a3b1cc;--line:#25314d;
+  --accent:#3fdcc0;--accent-bg:#0b2621;--ok:#5fd68a;--ok-bg:#0f2a1a;--bad:#ff8a80;--bad-bg:#2e1214;
+  --scene:#0a1224;--glass:#5d7395;--water:#1b2c4a;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:400 1rem/1.5 "Hanken Grotesk",system-ui,sans-serif;min-height:100dvh}
+body.big{font-size:1.25rem}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+/* felső sáv */
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top .in{width:min(480px,100% - 24px);margin:auto;display:flex;align-items:center;gap:10px;min-height:54px}
+.back{text-decoration:none;color:var(--muted);font-weight:700;font-size:1.3rem;width:36px;height:36px;display:grid;place-items:center}
+.bar{flex:1;height:10px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .4s}
+.ib{border:1px solid var(--line);background:var(--surface);width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;font-size:.95rem}
+/* tartalom – mobil az alap */
+main{width:min(480px,100% - 24px);margin:14px auto 0;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.eyebrow{font:600 .7rem "JetBrains Mono";letter-spacing:.13em;text-transform:uppercase;color:var(--accent)}
+h2{font:700 1.3rem/1.22 Sora;letter-spacing:-.02em;margin:6px 0 8px}
+h2:focus{outline:none}
+.card{animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.txt{color:var(--muted);margin-bottom:10px}
+.txt b{color:var(--ink)}
+.scene{background:var(--scene);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin:6px 0 10px;box-shadow:var(--shadow)}
+.scene svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.hint{font-size:.85rem;color:var(--muted);text-align:center;margin:-2px 0 8px}
+.chem{font-family:"JetBrains Mono";font-size:.92em;background:var(--surface-2);padding:1px 6px;border-radius:6px;white-space:nowrap}
+.fb{margin-top:10px;padding:12px 14px;border-radius:14px;display:none;font-size:.95rem}
+.fb.show{display:block;animation:in .25s}
+.fb.ok{background:var(--ok-bg);border-left:5px solid var(--ok)}
+.fb.no{background:var(--bad-bg);border-left:5px solid var(--bad)}
+.fb>b:first-child{display:block;margin-bottom:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:8px 0}
+.pill{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;font-weight:700;min-height:44px}
+.pill.sel{border-color:var(--accent);background:var(--accent-bg)}
+.pill[disabled]{opacity:.5;cursor:default}
+.sw{width:52px;height:52px;border-radius:14px;border:3px solid var(--line);position:relative}
+.sw.sel{border-color:var(--ink);transform:scale(1.08)}
+.sw span{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:.68rem;color:var(--muted);white-space:nowrap;margin-top:3px}
+.swrow{display:flex;justify-content:center;gap:12px;margin:6px 0 22px}
+.act{display:block;width:100%;border:0;border-radius:14px;padding:13px;font-weight:700;background:var(--surface-2);color:var(--ink);margin-top:6px;min-height:48px}
+.act.main{background:var(--accent);color:#fff}
+:root[data-theme="dark"] .act.main{color:#04201b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .act.main{color:#04201b}}
+.act[disabled]{opacity:.45;cursor:default}
+/* alsó sáv */
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+.foot .in{width:min(480px,100% - 24px);margin:auto;display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:10px 0}
+.btn{border:0;border-radius:14px;padding:14px;font-weight:700;background:var(--accent);color:#fff;min-height:50px}
+:root[data-theme="dark"] .btn:not(.ghost){color:#04201b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn:not(.ghost){color:#04201b}}
+.btn.ghost{background:var(--surface-2);color:var(--ink)}
+.btn[disabled]{background:var(--surface-2)!important;color:var(--muted)!important;cursor:default}
+/* PSE */
+.pse{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}
+.pse button{aspect-ratio:1/1;border:2px solid var(--line);border-radius:10px;background:var(--surface);font:700 .95rem Sora;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;transition:background .3s,border-color .3s}
+.pse button small{font:500 .55rem "JetBrains Mono";color:inherit;opacity:.85;margin-top:3px}
+.pse .gap{visibility:hidden}
+.pse button.c1{background:#3a7bd5;border-color:#3a7bd5;color:#fff}
+.pse button.c2{background:#8e55b8;border-color:#8e55b8;color:#fff}
+.pse button.c3{background:#d7263d;border-color:#d7263d;color:#fff}
+.pse button.miss{box-shadow:0 0 0 3px var(--bad)}
+.paint{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.paint button{border:3px solid transparent;border-radius:12px;padding:10px 4px;font-weight:700;color:#fff;min-height:46px}
+.paint button.sel{border-color:var(--ink)}
+.stepper{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0}
+.stepper button{width:48px;height:48px;border-radius:14px;border:2px solid var(--line);background:var(--surface);font-size:1.4rem;font-weight:700}
+.stepper output{font:800 2rem Sora;min-width:56px;text-align:center}
+input[type=range]{width:100%;accent-color:var(--accent);height:34px}
+.end{text-align:center}
+.score{font:800 3.2rem Sora;color:var(--accent);margin:6px 0}
+.sum{text-align:left;display:grid;gap:8px;margin:14px 0}
+.sum div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.95rem}
+@media (min-width:700px){h2{font-size:1.5rem}main{margin-top:24px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="back" href="index.html" aria-label="Vissza a gyakorlóhoz">×</a>
+  <div class="bar" role="progressbar" aria-label="Haladás" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bar"></i></div>
+  <button class="ib" id="bigBtn" title="Kivetítés mód (nagy betű)" aria-pressed="false">⤢</button>
+  <button class="ib" id="themeBtn" title="Világos / sötét mód" aria-label="Világos / sötét mód">◐</button>
+</div></header>
+<main id="main"></main>
+<div class="foot"><div class="in">
+  <button class="btn ghost" id="backBtn">Vissza</button>
+  <button class="btn" id="nextBtn">Tovább</button>
+</div></div>
+
+<script>
+'use strict';
+/* =========================================================
+   Segédek
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const KEY = 'tg-ph-megertes-v1';
+function el(tag, attrs, parent){
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs||{}) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function txt(parent, x, y, s, attrs){
+  const t = el('text', Object.assign({x, y, 'text-anchor':'middle', 'dominant-baseline':'central', 'font-family':'Hanken Grotesk', 'font-weight':700, 'font-size':13, fill:'currentColor'}, attrs||{}), parent);
+  t.textContent = s; return t;
+}
+function svgPoint(svg, e){
+  const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+  return p.matrixTransform(svg.getScreenCTM().inverse());
+}
+function moveTo(g, x, y){ g._x = x; g._y = y; g.setAttribute('transform', `translate(${x},${y})`); }
+function tween(ms, fn){
+  return new Promise(res => {
+    if (RM || ms <= 0){ fn(1); return res(); }
+    const t0 = performance.now();
+    (function f(now){ const t = Math.min(1, (now - t0) / ms); fn(t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2); t < 1 ? requestAnimationFrame(f) : res(); })(t0);
+  });
+}
+const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
+function glide(g, x, y, ms){ const x0 = g._x, y0 = g._y; return tween(ms, t => moveTo(g, x0 + (x - x0)*t, y0 + (y - y0)*t)); }
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function fmt(x, d){ return x.toFixed(d).replace('.', ','); }
+function sup(n){ const m = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'}; return String(n).split('').map(c => m[c]).join(''); }
+function sci(x){ const e = Math.floor(Math.log10(x) + 1e-9), m = x / Math.pow(10, e); return (Math.abs(m - 1) < .05 ? '' : fmt(m, 1) + '·') + '10' + sup(e); }
+function hexRgb(h){ return [1,3,5].map(i => parseInt(h.slice(i, i+2), 16)); }
+function mix(a, b, t){ const A = hexRgb(a), B = hexRgb(b); return 'rgb(' + A.map((v,j) => Math.round(v + (B[j]-v)*t)).join(',') + ')'; }
+
+/* lila káposzta indikátor (közelítő színskála) */
+const STOPS = [[0,'#c8102e'],[2,'#d7263d'],[4,'#d0579e'],[6,'#8e55b8'],[7,'#5d5fc4'],[8,'#3a7bd5'],[10,'#1e9c8f'],[12,'#43a047'],[14,'#e3c935']];
+function phColor(p){
+  for (let k = 0; k < STOPS.length - 1; k++){ const [a,ca] = STOPS[k], [b,cb] = STOPS[k+1]; if (p >= a && p <= b) return mix(ca, cb, (p-a)/(b-a)); }
+  return STOPS[STOPS.length-1][1];
+}
+function phGradient(defs, id, vertical){
+  const g = el('linearGradient', vertical ? {id, x1:0, y1:0, x2:0, y2:1} : {id, x1:0, y1:0, x2:1, y2:0}, defs);
+  STOPS.forEach(([p,c]) => el('stop', {offset: (p/14*100)+'%', 'stop-color': c}, g));
+}
+
+/* atomok – kalottamodell színei (CPK) */
+const AT = { H:['#ffffff','#8a97ab',11], O:['#e53935','#a32020',19], Cl:['#43a047','#2b6e2e',21], N:['#3f51b5','#283593',19], C:['#455a64','#263238',17], Na:['#8e6bd1','#5b3fa0',9] };
+function atom(parent, x, y, sym, r){
+  const [f, s, r0] = AT[sym]; r = r || r0;
+  const g = el('g', {}, parent);
+  el('circle', {cx:x, cy:y, r, fill:f, stroke:s, 'stroke-width':1.5}, g);
+  el('circle', {cx:x - r*.35, cy:y - r*.35, r:r*.3, fill:'#fff', opacity:.35}, g);
+  txt(g, x, y, sym, {'font-size': r > 14 ? 13 : 10, fill: sym === 'H' ? '#33415c' : '#fff'});
+  return g;
+}
+/* kis ion-jelek a részecskenézethez */
+function ion(parent, x, y, kind){
+  const g = el('g', {}, parent); moveTo(g, x, y);
+  const spec = {
+    H3O: ['#e53935','+', 7], Cl: ['#43a047','−', 7], OH: ['#1e88e5','−', 7], Na: ['#8e6bd1','+', 5],
+    HA:  ['#607d8b','', 7], A: ['#607d8b','−', 7], W: ['#9cc3e8','', 5]
+  }[kind];
+  el('circle', {r:spec[2], fill:spec[0], stroke:'rgba(0,0,0,.25)', 'stroke-width':1}, g);
+  if (kind === 'HA' || kind === 'A') el('circle', {cx:6, cy:-3, r:4.5, fill:'#e53935', stroke:'rgba(0,0,0,.25)'}, g);
+  if (kind === 'H3O'){ el('circle', {cx:-6, cy:-5, r:3, fill:'#fff'}, g); el('circle', {cx:6, cy:-5, r:3, fill:'#fff'}, g); el('circle', {cx:0, cy:7, r:3, fill:'#fff'}, g); }
+  if (spec[1]) txt(g, 0, 0, spec[1], {'font-size':11, fill:'#fff'});
+  g._kind = kind; return g;
+}
+function beaker(parent, x, y, w, h, liquidColor){
+  const g = el('g', {}, parent);
+  const liq = el('rect', {x:x+3, y:y+h*.22, width:w-6, height:h*.78-3, rx:10, fill:liquidColor||'var(--water)', class:'liq'}, g);
+  el('path', {d:`M${x} ${y} v${h-12} q0 12 12 12 h${w-24} q12 0 12 -12 v${-(h-12)}`, fill:'none', stroke:'var(--glass)', 'stroke-width':3, 'stroke-linecap':'round'}, g);
+  return {g, liq, top:y+h*.22, x, y, w, h};
+}
+function scene(card, vw, vh, label){
+  const box = document.createElement('div'); box.className = 'scene'; card.appendChild(box);
+  const svg = el('svg', {viewBox:`0 0 ${vw} ${vh}`, role:'img', 'aria-label':label||''}, box);
+  svg.style.color = 'var(--ink)';
+  return svg;
+}
+/* húzás + koppintásos tartalék (akadálymentesség, pontatlan ujj) */
+function draggable(svg, g, opt){
+  g.style.cursor = 'grab'; g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button');
+  if (opt.label) g.setAttribute('aria-label', opt.label);
+  let st = null;
+  g.addEventListener('pointerdown', e => {
+    if (opt.locked && opt.locked()) return;
+    e.preventDefault(); e.stopPropagation(); try { g.setPointerCapture(e.pointerId); } catch(err){}
+    const p = svgPoint(svg, e); st = {px:p.x, py:p.y, ox:g._x, oy:g._y, moved:false};
+    g.style.cursor = 'grabbing'; g.parentNode.appendChild(g);
+  });
+  g.addEventListener('pointermove', e => {
+    if (!st) return; const p = svgPoint(svg, e);
+    const dx = p.x - st.px, dy = p.y - st.py;
+    if (Math.hypot(dx, dy) > 4) st.moved = true;
+    if (st.moved){ const c = opt.constrain ? opt.constrain(st.ox + dx, st.oy + dy) : [st.ox + dx, st.oy + dy]; moveTo(g, c[0], c[1]); opt.onMove && opt.onMove(); }
+  });
+  const end = () => { if (!st) return; const m = st.moved; st = null; g.style.cursor = 'grab'; m ? opt.onDrop(g._x, g._y) : (opt.onTap && opt.onTap()); };
+  g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+  g.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && opt.onTap){ e.preventDefault(); opt.onTap(); } });
+}
+function setSel(g, on){ g.style.filter = on ? 'drop-shadow(0 0 6px var(--accent))' : ''; }
+
+/* téma + kivetítés mód */
+(function(){
+  let t = null; try { t = localStorage.getItem('kemia-tema'); } catch(e){}
+  if (t) document.documentElement.dataset.theme = t;
+  $('#themeBtn').onclick = () => {
+    const dark = getComputedStyle(document.documentElement).colorScheme === 'dark';
+    document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('kemia-tema', document.documentElement.dataset.theme); } catch(e){}
+  };
+  $('#bigBtn').onclick = e => e.currentTarget.setAttribute('aria-pressed', document.body.classList.toggle('big'));
+})();
+
+/* =========================================================
+   Állapot, keret
+   ========================================================= */
+let saved = store.get(KEY) || {};
+let i = 0, firstTry = saved.firstTry || {};
+const GRADED = [];
+function save(){ store.set(KEY, {i, firstTry}); }
+function mark(ok){ if (!(i in firstTry)) firstTry[i] = !!ok; save(); }
+function setNext(on, label){ const b = $('#nextBtn'); b.disabled = !on; b.textContent = label || 'Tovább'; }
+function feedback(card, ok, title, text){
+  let f = card.querySelector('.fb');
+  if (!f){ f = document.createElement('div'); f.setAttribute('role', 'status'); card.appendChild(f); }
+  f.className = 'fb show ' + (ok ? 'ok' : 'no'); f.innerHTML = `<b>${title}</b>${text}`;
+  requestAnimationFrame(() => {
+    const r = f.getBoundingClientRect(), fh = $('.foot').offsetHeight;
+    if (r.bottom > innerHeight - fh) window.scrollBy({top: r.bottom - innerHeight + fh + 12, behavior: RM ? 'auto' : 'smooth'});
+  });
+}
+function head(card, s){
+  card.innerHTML = `<div class="eyebrow">${s.eyebrow}</div><h2>${s.title}</h2>${s.text ? `<p class="txt">${s.text}</p>` : ''}`;
+}
+
+/* =========================================================
+   LÉPÉSEK
+   ========================================================= */
+const STEPS = [];
+
+/* =========================================================
+   pH-számolás (pontos, 25 °C)
+   ========================================================= */
+const KW = 1e-14, KA_AC = 1.75e-5;
+const lg10 = Math.log10;
+const pHof = h => -lg10(h);
+const strongAcidH = c => c / 2 + Math.sqrt(c * c / 4 + KW);          // a víz saját H₃O⁺-ját is beszámítja
+const weakH = (Ka, c) => (-Ka + Math.sqrt(Ka * Ka + 4 * Ka * c)) / 2;
+function dec(n){ return n >= 1 ? '1' : '0,' + '0'.repeat(n - 1) + '1'; }   // 10^-n tizedes alakban
+function choice(c, opts, good, okT, noT, after){
+  const row = document.createElement('div'); row.className = 'row'; c.appendChild(row);
+  opts.forEach((o, k) => {
+    const b = document.createElement('button'); b.className = 'pill'; b.innerHTML = o; row.appendChild(b);
+    b.onclick = () => {
+      row.querySelectorAll('button').forEach(x => x.disabled = true); b.classList.add('sel');
+      const ok = k === good; mark(ok);
+      feedback(c, ok, ok ? 'Igen! ✓' : 'Nem egészen.', ok ? okT : noT);
+      after && after(ok); setNext(true);
+    };
+  });
+  setNext(false, 'Válassz!');
+}
+function dots(svg, x, y, w, h, list, seed){
+  const r = rng(seed || 7), out = [];
+  list.forEach(kind => { out.push(ion(svg, x + 10 + r() * (w - 20), y + 10 + r() * (h - 20), kind)); });
+  return out;
+}
+function readout(svg, x, y, label){
+  const t = txt(svg, x, y, label, {'font-size':16}); return t;
+}
+
+/* 0 – nyitó */
+STEPS.push({ eyebrow:'Interaktív lecke · tehetséggondozás', title:'Mit mér valójában a pH?',
+  render(c){
+    head(c, this);
+    const svg = scene(c, 360, 150, 'pH-skála');
+    const d = el('defs', {}, svg); phGradient(d, 'g0', false);
+    el('rect', {x:20, y:60, width:320, height:22, rx:11, fill:'url(#g0)'}, svg);
+    [0, 7, 14].forEach(p => txt(svg, 20 + p / 14 * 320, 100, String(p), {'font-size':12, fill:'var(--muted)'}));
+    txt(svg, 180, 30, 'egy szám, amely a H₃O⁺-ionokat számolja', {'font-size':14});
+    txt(svg, 180, 128, '… de nem úgy, ahogy elsőre gondolnád', {'font-size':13, fill:'var(--muted)', 'font-weight':500});
+    c.insertAdjacentHTML('beforeend', `<p class="txt">Minden lépésben <b>először te tippelsz</b>, aztán kipróbálod: csúszkát húzol, vizet öntesz, cseppentesz. A végére érteni fogod, <b>miért</b> működnek a képletek. Kb. 15 perc.</p>`);
+    setNext(true, 'Kezdjük');
+  }});
+
+/* 1 – tízszeres különbség */
+STEPS.push({ eyebrow:'Tippelj!', title:'Tízszer több H₃O⁺ – mennyivel kisebb a pH?', graded:true,
+  text:'A két pohárban ugyanannyi oldat van, de az <b>A</b>-ban tízszer annyi H₃O⁺-ion úszik, mint a <b>B</b>-ben.',
+  render(c){
+    head(c, this);
+    const svg = scene(c, 360, 200, 'Két pohár: A-ban tízszer több H₃O⁺');
+    const A = beaker(svg, 30, 20, 130, 150), B = beaker(svg, 200, 20, 130, 150);
+    dots(svg, 36, A.top, 118, 110, Array(20).fill('H3O'), 3); dots(svg, 206, B.top, 118, 110, Array(2).fill('H3O'), 5);
+    txt(svg, 95, 188, 'A', {'font-size':16}); txt(svg, 265, 188, 'B', {'font-size':16});
+    choice(c, ['10-zel kisebb', '<b>1</b>-gyel kisebb', 'a tizedére csökken'], 1,
+      'A pH a <b>tízes szorzókat</b> számolja: tízszer több H₃O⁺ → a pH <b>1 egységgel</b> kisebb. Százszor több → 2 egységgel. Ezért fér el a skálán a gyomorsavtól a lúgig minden egy 0–14 közötti számban.',
+      'A pH nem a mennyiséggel arányos: <b>tízszer több H₃O⁺ → 1 egységgel kisebb pH</b>. Százszor több → 2 egységgel.');
+  }});
+
+/* 2 – számold a nullákat (csúszka) */
+STEPS.push({ eyebrow:'Próbáld ki!', title:'Számold a nullákat', graded:true,
+  text:'Húzd a csúszkát, és figyeld, hol áll az <b>1-es</b> a tizedesvessző után.',
+  render(c){
+    head(c, this);
+    const svg = scene(c, 360, 190, 'Pohár, amelynek színe a pH-val változik');
+    const bk = beaker(svg, 20, 25, 120, 140);
+    const t1 = readout(svg, 250, 55, ''), t2 = readout(svg, 250, 95, ''), t3 = txt(svg, 250, 140, '', {'font-size':26, 'font-family':'Sora'});
+    txt(svg, 250, 25, '[H₃O⁺] (mol/dm³)', {'font-size':11, fill:'var(--muted)'});
+    const r = document.createElement('input'); r.type = 'range'; r.min = 1; r.max = 13; r.step = 1; r.value = 2;
+    r.setAttribute('aria-label', '[H₃O⁺] kitevője'); c.appendChild(r);
+    const upd = () => { const n = +r.value; t1.textContent = dec(n); t2.textContent = '= 10' + sup(-n); t3.textContent = 'pH = ' + n;
+      bk.liq.setAttribute('fill', phColor(n)); };
+    r.oninput = upd; upd();
+    c.insertAdjacentHTML('beforeend', `<p class="txt" style="margin-top:8px">Mennyi a pH, ha <span class="chem">[H₃O⁺] = 0,000001 mol/dm³</span>?</p>`);
+    choice(c, ['5', '6', '7'], 1,
+      'Hat helyiérték → 10⁻⁶ → <b>pH = 6</b>. Ez a definíció: <span class="chem">pH = −log [H₃O⁺]</span> – a „−log” egyszerűen „kiveszi” a kitevőt (előjelváltással).',
+      'Számold meg a helyiértékeket a vessző után az 1-esig: 6 → 10⁻⁶ → <b>pH = 6</b>. <span class="chem">pH = −log [H₃O⁺]</span>.');
+  }});
+
+/* 3 – nem kerek szám */
+STEPS.push({ eyebrow:'Becsüld meg!', title:'És ha nem kerek a szám?', graded:true,
+  text:'<span class="chem">[H₃O⁺] = 3·10⁻⁴ mol/dm³</span>. Ez több, mint 10⁻⁴, de kevesebb, mint 10⁻³. Húzd a jelölőt oda, ahol szerinted a pH van!',
+  render(c){
+    head(c, this);
+    const svg = scene(c, 360, 120, 'Számegyenes 3 és 4 között');
+    el('line', {x1:40, y1:60, x2:320, y2:60, stroke:'var(--line)', 'stroke-width':6, 'stroke-linecap':'round'}, svg);
+    for (let k = 0; k <= 10; k++){ const x = 40 + k * 28; el('line', {x1:x, y1:52, x2:x, y2:68, stroke:'var(--muted)', 'stroke-width': k % 5 ? 1 : 2}, svg); }
+    txt(svg, 40, 88, '3', {'font-size':15}); txt(svg, 320, 88, '4', {'font-size':15}); txt(svg, 180, 88, '3,5', {'font-size':12, fill:'var(--muted)'});
+    txt(svg, 40, 108, '10⁻³', {'font-size':11, fill:'var(--muted)'}); txt(svg, 320, 108, '10⁻⁴', {'font-size':11, fill:'var(--muted)'});
+    const mk = el('g', {}, svg); el('path', {d:'M0 -8 l-9 -16 h18 z', fill:'var(--accent)'}, mk); const mt = txt(mk, 0, -34, '', {'font-size':13, 'font-family':'JetBrains Mono'});
+    const truth = el('g', {opacity:0}, svg); el('path', {d:'M0 8 l-9 16 h18 z', fill:'var(--ok)'}, truth);
+    moveTo(truth, 40 + (pHof(3e-4) - 3) * 280, 60);
+    const r = document.createElement('input'); r.type = 'range'; r.min = 3; r.max = 4; r.step = 0.01; r.value = 3.5; r.setAttribute('aria-label', 'Becsült pH'); c.appendChild(r);
+    const upd = () => { moveTo(mk, 40 + (r.value - 3) * 280, 60); mt.textContent = fmt(+r.value, 2); }; r.oninput = upd; upd();
+    const b = document.createElement('button'); b.className = 'act main'; b.textContent = 'Ellenőrzés'; c.appendChild(b);
+    setNext(false, 'Tippelj!');
+    b.onclick = () => {
+      const v = +r.value, p = pHof(3e-4), ok = Math.abs(v - p) <= 0.12; mark(ok); b.disabled = true; r.disabled = true;
+      truth.setAttribute('opacity', 1);
+      feedback(c, ok, ok ? 'Jó becslés! ✓' : 'A valódi érték a zöld nyíl.',
+        `pH = −log (3·10⁻⁴) = <b>${fmt(p, 2)}</b>. A háromszoros éppen kb. a „fele út” a tízszereshez (log 3 ≈ 0,48), ezért van <b>3,5</b> körül – és a 3-hoz van közelebb, mert több H₃O⁺ = kisebb pH.`);
+      setNext(true);
+    };
+  }});
+
+/* 4 – hígítás: jóslás */
+STEPS.push({ eyebrow:'Tippelj!', title:'Hígítás vízzel', graded:true,
+  text:'Egy pH = 2-es sósavat vízzel a <b>ezerszeresére</b> hígítunk. Mennyi lesz a pH?',
+  render(c){
+    head(c, this);
+    choice(c, ['2,001', '<b>5</b>', '2000'], 1,
+      'Ezerszeres hígítás = 10³ → a [H₃O⁺] 10⁻²-ről 10⁻⁵-re csökken → <b>pH = 5</b>. A következő lépésben ki is próbálhatod.',
+      'A [H₃O⁺] ezredére csökken: 10⁻² → 10⁻⁵, vagyis három tízes szorzó → <b>pH = 5</b>. A következő lépésben ki is próbálhatod.');
+  }});
+
+/* 5 – hígítás: kísérlet + 10⁻⁸ csapda */
+STEPS.push({ eyebrow:'Kísérletezz!', title:'Hígítsd tovább… meddig megy?', graded:true,
+  text:'Nyomd a gombot többször, és figyeld a pH-t! Minden nyomás tízszeres hígítás.',
+  render(c){
+    head(c, this);
+    const svg = scene(c, 360, 200, 'Pohár hígítás közben');
+    const bk = beaker(svg, 30, 25, 130, 150);
+    const ph = txt(svg, 255, 70, '', {'font-size':30, 'font-family':'Sora'}), cc = readout(svg, 255, 115, ''), nn = txt(svg, 255, 150, '', {'font-size':12, fill:'var(--muted)', 'font-weight':500});
+    let k = 0, ds = [];
+    const draw = () => {
+      const csav = 1e-2 / 10 ** k, h = strongAcidH(csav), p = pHof(h);
+      ph.textContent = 'pH ' + fmt(p, 2); cc.textContent = 'c(HCl) = ' + sci(csav); nn.textContent = k ? `${k}× hígítva (×10${sup(k)})` : 'kiindulás';
+      bk.liq.setAttribute('fill', phColor(p)); ds.forEach(d => d.remove());
+      ds = dots(svg, 36, bk.top, 118, 110, Array(Math.max(0, 12 - 2 * k)).fill('H3O'), 11);
+      return p;
+    };
+    draw();
+    const b = document.createElement('button'); b.className = 'act main'; b.textContent = '+ víz (10× hígítás)'; c.appendChild(b);
+    const q = document.createElement('div'); c.appendChild(q);
+    setNext(false, 'Hígíts!');
+    b.onclick = () => {
+      if (k >= 9) return; k++; draw();
+      if (k === 6 && !q.innerHTML){
+        q.innerHTML = `<p class="txt" style="margin-top:10px">Furcsa: a pH lelassult. Mennyi lesz a <span class="chem">1,0·10⁻⁸ mol/dm³</span> sósav pH-ja?</p>`;
+        choice(q, ['8', 'kicsit 7 alatt', '7 fölött bármennyi'], 1,
+          `Savtól nem lesz lúgos az oldat! Ilyen hígan a <b>víz saját</b> H₃O⁺-ja (10⁻⁷) már több, mint a savé (10⁻⁸), nem hagyható el. A pontos érték <b>pH ≈ ${fmt(pHof(strongAcidH(1e-8)), 2)}</b>. A „−log c” képlet csak addig jó, amíg a sav jóval töményebb 10⁻⁷-nél.`,
+          `A 8 lúgos lenne – savtól ez lehetetlen. Ilyen hígan a víz saját H₃O⁺-ja (10⁻⁷) dominál: <b>pH ≈ ${fmt(pHof(strongAcidH(1e-8)), 2)}</b>, vagyis 7-hez közelít, de alatta marad.`);
+      }
+      if (k >= 9) b.disabled = true;
+    };
+  }});
+
+/* 6 – pH + pOH = 14 */
+STEPS.push({ eyebrow:'Próbáld ki!', title:'A H₃O⁺ és az OH⁻ libikókája', graded:true,
+  text:'Vízben mindig van egy kevés H₃O⁺ <b>és</b> OH⁻ is. Húzd a csúszkát: ha az egyik nő, a másik csökken.',
+  render(c){
+    head(c, this);
+    const svg = scene(c, 360, 190, 'Két oszlop: H₃O⁺ és OH⁻');
+    txt(svg, 80, 20, 'H₃O⁺', {'font-size':14, fill:'#e53935'}); txt(svg, 200, 20, 'OH⁻', {'font-size':14, fill:'#1e88e5'});
+    const bH = el('rect', {x:55, width:50, rx:8, fill:'#e53935'}, svg), bO = el('rect', {x:175, width:50, rx:8, fill:'#1e88e5'}, svg);
+    el('line', {x1:40, y1:170, x2:240, y2:170, stroke:'var(--line)', 'stroke-width':2}, svg);
+    const tH = readout(svg, 80, 0, ''), tO = readout(svg, 200, 0, '');
+    const tp = txt(svg, 305, 70, '', {'font-size':20, 'font-family':'Sora'}), tq = txt(svg, 305, 105, '', {'font-size':14, 'font-family':'JetBrains Mono', fill:'var(--muted)'});
+    txt(svg, 305, 150, 'pH + pOH = 14', {'font-size':12, fill:'var(--muted)'});
+    const r = document.createElement('input'); r.type = 'range'; r.min = 0; r.max = 14; r.step = 1; r.value = 3; r.setAttribute('aria-label', 'pH'); c.appendChild(r);
+    const upd = () => {
+      const p = +r.value, hH = (14 - p) / 14 * 135 + 5, hO = p / 14 * 135 + 5;   // oszlopmagasság ~ log-skála (nagyobb kitevő = kevesebb)
+      bH.setAttribute('y', 170 - hH); bH.setAttribute('height', hH); bO.setAttribute('y', 170 - hO); bO.setAttribute('height', hO);
+      tH.setAttribute('y', Math.max(36, 160 - hH)); tH.textContent = '10' + sup(-p); tO.setAttribute('y', Math.max(36, 160 - hO)); tO.textContent = '10' + sup(p - 14);
+      tp.textContent = 'pH ' + p; tq.textContent = 'pOH ' + (14 - p);
+    };
+    r.oninput = upd; upd();
+    c.insertAdjacentHTML('beforeend', `<p class="txt" style="margin-top:8px">Egy lúgban <span class="chem">[OH⁻] = 10⁻³ mol/dm³</span>. Mennyi a pH? (Próbáld meg a csúszkával!)</p>`);
+    choice(c, ['3', '<b>11</b>', '14'], 1,
+      '[H₃O⁺]·[OH⁻] = 10⁻¹⁴ mindig (25 °C). Ha [OH⁻] = 10⁻³, akkor pOH = 3, és <b>pH = 14 − 3 = 11</b>. Lúgnál ezért először a pOH jön ki!',
+      'A 3 a <b>pOH</b> (−log [OH⁻]). A pH = 14 − pOH = <b>11</b>. Ez a leggyakoribb hiba lúgos feladatoknál.');
+  }});
+
+/* 7 – erős vs gyenge sav */
+STEPS.push({ eyebrow:'Tippelj!', title:'Erős és gyenge sav – ugyanannyi, mégsem ugyanaz', graded:true,
+  text:'Mindkét pohárban <b>0,1 mol/dm³</b> sav van. Bal: sósav. Jobb: ecetsav.',
+  render(c){
+    head(c, this);
+    const svg = scene(c, 360, 210, 'Erős és gyenge sav részecskeképe');
+    const A = beaker(svg, 25, 20, 140, 150), B = beaker(svg, 195, 20, 140, 150);
+    dots(svg, 31, A.top, 128, 110, [...Array(9).fill('H3O'), ...Array(9).fill('Cl')], 21);
+    dots(svg, 201, B.top, 128, 110, [...Array(16).fill('HA'), 'H3O', 'A'], 23);
+    txt(svg, 95, 188, 'HCl', {'font-size':14}); txt(svg, 265, 188, 'CH₃COOH', {'font-size':14});
+    const tA = txt(svg, 95, 205, '', {'font-size':12, fill:'var(--muted)'}), tB = txt(svg, 265, 205, '', {'font-size':12, fill:'var(--muted)'});
+    choice(c, ['a sósavnak', 'az ecetsavnak', 'egyforma'], 0,
+      '', '', () => {
+        const pA = pHof(0.1), x = weakH(KA_AC, 0.1), pB = pHof(x);
+        tA.textContent = 'pH ' + fmt(pA, 2) + ' · mind szétesett'; tB.textContent = 'pH ' + fmt(pB, 2) + ' · ~' + fmt(x / 0.1 * 100, 1) + ' % esett szét';
+        A.liq.setAttribute('fill', phColor(pA)); B.liq.setAttribute('fill', phColor(pB));
+        const f = c.querySelector('.fb'); f.innerHTML = f.innerHTML.replace(/<\/b>.*$/, '</b>') +
+          `A sósav <b>teljesen</b> disszociál (pH ${fmt(pA, 2)}), az ecetsavnak csak ~${fmt(x / 0.1 * 100, 1)} %-a (75-ből kb. 1 molekula) → kevés H₃O⁺ → pH ${fmt(pB, 2)}. Ezért kell a gyenge savhoz a <b>Kₐ</b>: az mondja meg, mennyi esik szét.`;
+      });
+    c.querySelector('.row').insertAdjacentHTML('beforebegin', '<p class="txt" style="margin-top:8px">Melyiknek <b>kisebb</b> a pH-ja?</p>');
+  }});
+
+/* 8 – Ostwald: hígítás és α, 5 %-os szabály */
+STEPS.push({ eyebrow:'Kísérletezz!', title:'Mikor szabad közelíteni?', graded:true,
+  text:'A gyenge savnál a <span class="chem">x = √(Kₐ·c)</span> közelítés csak akkor jó, ha a sav kis része esik szét (α &lt; 5 %). Húzd a csúszkát: hígítsd az ecetsavat!',
+  render(c){
+    head(c, this);
+    const svg = scene(c, 360, 170, 'Disszociációfok sáv az 5 %-os határral');
+    txt(svg, 180, 22, 'disszociációfok (α)', {'font-size':12, fill:'var(--muted)'});
+    el('rect', {x:30, y:40, width:300, height:26, rx:8, fill:'var(--surface-2)'}, svg);
+    const bar = el('rect', {x:30, y:40, height:26, rx:8}, svg);
+    const lim = 30 + 5 / 40 * 300; el('line', {x1:lim, y1:32, x2:lim, y2:74, stroke:'var(--ink)', 'stroke-width':2, 'stroke-dasharray':'4 3'}, svg);
+    txt(svg, lim, 86, '5 %', {'font-size':11});
+    const tc = readout(svg, 180, 108, ''), tv = txt(svg, 180, 134, '', {'font-size':13, 'font-family':'JetBrains Mono'}), tk = txt(svg, 180, 158, '', {'font-size':14});
+    const r = document.createElement('input'); r.type = 'range'; r.min = 0; r.max = 4; r.step = 0.25; r.value = 1; r.setAttribute('aria-label', 'Hígítás (10 hatványa)'); c.appendChild(r);
+    const upd = () => {
+      const cc = 10 ** -r.value, x = weakH(KA_AC, cc), xa = Math.sqrt(KA_AC * cc), a = x / cc * 100;
+      bar.setAttribute('width', Math.min(300, a / 40 * 300)); bar.setAttribute('fill', a < 5 ? 'var(--ok)' : 'var(--bad)');
+      tc.textContent = 'c = ' + sci(cc) + ' mol/dm³';
+      tv.textContent = `α = ${fmt(a, 1)} %   pH pontos ${fmt(pHof(x), 2)} · közelítő ${fmt(pHof(xa), 2)}`;
+      tk.textContent = a < 5 ? '✓ szabad közelíteni' : '✗ nem szabad – másodfokú egyenlet kell';
+      tk.setAttribute('fill', a < 5 ? 'var(--ok)' : 'var(--bad)');
+    };
+    r.oninput = upd; upd();
+    c.insertAdjacentHTML('beforeend', `<p class="txt" style="margin-top:8px">Mi történik a disszociációfokkal hígításkor?</p>`);
+    choice(c, ['csökken', '<b>nő</b>', 'nem változik'], 1,
+      'Hígításkor az egyensúly a több részecske felé tolódik → <b>nagyobb hányad esik szét</b> (Ostwald-féle hígítási törvény). Ezért a nagyon híg gyenge savnál már nem szabad közelíteni – nézd meg a csúszkán, hol vált pirosra!',
+      'Figyeld a sávot: hígításkor <b>nő</b> az α (Ostwald). Ugyanakkor a pH is nő, mert összességében kevesebb a H₃O⁺.');
+  }});
+
+/* 9 – összeöntés részecskékkel */
+STEPS.push({ eyebrow:'Tippelj!', title:'Sav + lúg: ki marad a végén?', graded:true,
+  text:'Bal: 50,0 cm³ 0,100 M sósav – <b>5</b> pötty H₃O⁺. Jobb: 30,0 cm³ 0,100 M NaOH – <b>3</b> pötty OH⁻. (1 pötty = 1 mmol.) Összeöntjük.',
+  render(c){
+    head(c, this);
+    const svg = scene(c, 360, 224, 'Sav és lúg összeöntése');
+    const A = beaker(svg, 15, 30, 100, 120), B = beaker(svg, 245, 30, 100, 120), M = beaker(svg, 120, 60, 120, 130);
+    M.g.setAttribute('opacity', .35);
+    const hs = dots(svg, 21, A.top, 88, 80, Array(5).fill('H3O'), 31), os = dots(svg, 251, B.top, 88, 80, Array(3).fill('OH'), 33);
+    const res = txt(svg, 180, 210, '', {'font-size':13, 'font-family':'JetBrains Mono'});
+    choice(c, ['<b>2 H₃O⁺</b>', '2 OH⁻', 'semmi – semleges'], 0, '', '', async () => {
+      const f = c.querySelector('.fb'); const head0 = f.innerHTML.replace(/<\/b>.*$/, '</b>');
+      M.g.setAttribute('opacity', 1);
+      const all = [...hs, ...os], pos = all.map((d, k) => [140 + (k % 4) * 26, 120 + Math.floor(k / 4) * 24]);
+      if (RM) all.forEach((d, k) => moveTo(d, ...pos[k])); else await Promise.all(all.map((d, k) => glide(d, ...pos[k], 700)));
+      for (let k = 0; k < 3; k++){                                  // párok → víz
+        const h = hs[k], o = os[k], mx = (h._x + o._x) / 2, my = (h._y + o._y) / 2;
+        if (!RM) await Promise.all([glide(h, mx, my, 350), glide(o, mx, my, 350)]);
+        h.remove(); o.remove(); ion(svg, mx, my, 'W'); ion(svg, mx + 8, my + 4, 'W');
+      }
+      res.textContent = '2 mmol H₃O⁺ / 80,0 cm³ = 0,025 M → pH 1,60';
+      f.innerHTML = head0 + 'H₃O⁺ + OH⁻ → 2 H₂O: a 3 OH⁻ elfogy, <b>2 mmol H₃O⁺ marad</b>. Ez az <b>össztérfogatban</b> (50 + 30 = 80 cm³) oszlik el: [H₃O⁺] = 2,00/80,0 = 0,0250 → <b>pH = 1,60</b>. A leggyakoribb hiba: csak 50 cm³-rel osztani.';
+    });
+  }});
+
+/* 10 – puffer */
+STEPS.push({ eyebrow:'Tippelj, aztán cseppents!', title:'Miért nem mozdul a puffer?', graded:true,
+  text:'Bal: 100 cm³ tiszta víz. Jobb: 100 cm³ puffer (0,10 M ecetsav + 0,10 M nátrium-acetát). Mindkettőbe sósavat cseppentünk (1 csepp = 0,05 mmol H₃O⁺).',
+  render(c){
+    head(c, this);
+    const svg = scene(c, 360, 200, 'Víz és puffer cseppentés közben');
+    const A = beaker(svg, 30, 40, 130, 130), B = beaker(svg, 200, 40, 130, 130);
+    txt(svg, 95, 188, 'víz', {'font-size':14}); txt(svg, 265, 188, 'puffer', {'font-size':14});
+    const tA = txt(svg, 95, 22, '', {'font-size':18, 'font-family':'Sora'}), tB = txt(svg, 265, 22, '', {'font-size':18, 'font-family':'Sora'});
+    let n = 0;
+    const draw = () => {
+      const V = 100 + 0.05 * n, h = n ? strongAcidH(0.05 * n / V) : 1e-7, pA = pHof(h);
+      const pB = -lg10(KA_AC) + lg10((10 - 0.05 * n) / (10 + 0.05 * n));
+      tA.textContent = 'pH ' + fmt(pA, 2); tB.textContent = 'pH ' + fmt(pB, 2);
+      A.liq.setAttribute('fill', phColor(pA)); B.liq.setAttribute('fill', phColor(pB));
+    };
+    draw();
+    const q = document.createElement('div'); c.appendChild(q);
+    q.insertAdjacentHTML('beforeend', '<p class="txt" style="margin-top:8px">Melyiknek változik <b>többet</b> a pH-ja egy csepptől?</p>');
+    choice(q, ['a <b>vízé</b>', 'a pufferé', 'egyformán'], 0,
+      'Cseppents, és nézd meg a számokat!', 'Cseppents, és nézd meg a számokat!', () => {
+        const b = document.createElement('button'); b.className = 'act main'; b.textContent = '+ 1 csepp sósav'; c.appendChild(b);
+        b.onclick = () => { if (n < 10){ n++; draw(); } if (n >= 10) b.disabled = true;
+          if (n === 1) feedback(c, true, 'Nézd a különbséget!',
+            `A víz pH-ja egyetlen cseppre 7-ről <b>${fmt(pHof(strongAcidH(0.05 / 100.05)), 2)}</b>-ra zuhan. A puffer: ${fmt(-lg10(KA_AC), 2)} → <b>${fmt(-lg10(KA_AC) + lg10(9.95 / 10.05), 2)}</b>. A pufferben az acetátion (CH₃COO⁻) <b>elkapja</b> a H₃O⁺-t → ecetsav lesz belőle. pH = pKₐ + log([A⁻]/[HA]) – az arány alig változik.`); };
+      });
+  }});
+
+/* 11 – összegzés */
+STEPS.push({ eyebrow:'Összefoglalás', title:'Amit most megértettél',
+  render(c){
+    const g = STEPS.map((s, k) => s.graded ? k : -1).filter(k => k >= 0), ok = g.filter(k => firstTry[k]).length;
+    c.innerHTML = `<div class="end"><div class="eyebrow">Elsőre eltalált tippek</div><div class="score">${ok} / ${g.length}</div></div>
+      <div class="sum">
+        <div><b>pH = −log [H₃O⁺]:</b> tízszer több H₃O⁺ → 1-gyel kisebb pH.</div>
+        <div><b>Nem kerek szám:</b> 3·10⁻⁴ → pH ≈ 3,5 (log 3 ≈ 0,48).</div>
+        <div><b>Hígítás:</b> 10× → 1 egységgel a 7 felé – de savból sosem lesz lúg.</div>
+        <div><b>Lúg:</b> előbb pOH = −log [OH⁻], aztán pH = 14 − pOH.</div>
+        <div><b>Gyenge sav:</b> csak kis része esik szét → Kₐ; közelítés csak α &lt; 5 %-nál.</div>
+        <div><b>Összeöntés:</b> a kisebbik elfogy, a felesleg az <b>össztérfogatban</b> oszlik el.</div>
+        <div><b>Puffer:</b> az A⁻ elkapja a H₃O⁺-t → a pH alig mozdul.</div>
+      </div>
+      <a class="act main" href="index.html" style="text-align:center;text-decoration:none">Jöhetnek a számolós feladatok →</a>
+      <button class="act" id="again">Újrakezdés</button>`;
+    $('#again').onclick = () => { firstTry = {}; i = 0; save(); render(); };
+    setNext(false, 'Kész');
+  }});
+
+/* =========================================================
+   Navigáció
+   ========================================================= */
+function render(){
+  const s = STEPS[i]; save();
+  const p = Math.round(i / (STEPS.length - 1) * 100);
+  $('#bar').style.width = p + '%'; $('.bar').setAttribute('aria-valuenow', p);
+  $('#backBtn').disabled = i === 0;
+  const m = $('#main'); m.innerHTML = '';
+  const c = document.createElement('section'); c.className = 'card'; m.appendChild(c);
+  s.render(c);
+  window.scrollTo({top:0});
+  const h = c.querySelector('h2'); if (h){ h.tabIndex = -1; h.focus({preventScroll:true}); }
+}
+$('#nextBtn').onclick = () => { if (i < STEPS.length - 1){ i++; render(); } };
+$('#backBtn').onclick = () => { if (i > 0){ i--; render(); } };
+i = Math.min(saved.i || 0, STEPS.length - 1);
+render();
+</script>
+</body>
+</html>

@@ -71,6 +71,10 @@ main{width:min(560px,100% - 32px);margin:14px auto 0;padding-bottom:calc(60px + 
 .m{font-family:"JetBrains Mono";font-size:.9em}
 .foot{margin-top:16px;color:var(--muted);font-size:.85rem;display:grid;gap:6px}
 .foot a{color:var(--accent);font-weight:700}
+.learn{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;background:var(--accent-bg);border:1px solid var(--accent);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.learn b{display:block;color:var(--accent)}
+.learn span{font-size:.85rem;color:var(--muted)}
+.learn i{font-style:normal;font-size:1.4rem;margin-left:auto;color:var(--accent)}
 .soon{padding:24px 16px;text-align:center;color:var(--muted)}
 sup,sub{line-height:0}
 </style>
@@ -82,6 +86,7 @@ sup,sub{line-height:0}
   <button class="ib" id="theme" aria-label="Világos / sötét mód">◐</button>
 </div></header>
 <main>
+  <a class="learn" href="ph-megertes.html"><div><b>Előbb értsd meg: a pH interaktívan</b><span>tippelj, húzz, cseppents · kb. 15 perc</span></div><i>→</i></a>
   <div class="tabs" role="tablist" aria-label="Téma">
     <button role="tab" aria-selected="true" id="t-ph">pH</button>
     <button role="tab" aria-selected="false" disabled>Sav-bázis<small>hamarosan</small></button>
@@ -105,15 +110,15 @@ const Kw = 1e-14;
 const lg = Math.log10;
 const PH = {
   strongAcid: c => -lg(c),
-  strongBase: (c, n) => 14 + lg(n * c),
+  strongBase: (c, n) => 14 + log(n * c),
   weakApprox: (K, c) => Math.sqrt(K * c),
   weakExact: (K, c) => (-K + Math.sqrt(K * K + 4 * K * c)) / 2,
   mix: (ca, Va, cb, Vb) => {                       // mmol, cm³
     const nh = ca * Va, noh = cb * Vb, V = Va + Vb;
     if (nh > noh) return { side: "H", n: nh - noh, c: (nh - noh) / V, pH: -lg((nh - noh) / V), nh, noh, V };
-    return { side: "OH", n: noh - nh, c: (noh - nh) / V, pH: 14 + lg((noh - nh) / V), nh, noh, V };
+    return { side: "OH", n: noh - nh, c: (noh - nh) / V, pH: 14 + log((noh - nh) / V), nh, noh, V };
   },
-  buffer: (Ka, cA, cHA) => -lg(Ka) + lg(cA / cHA),
+  buffer: (Ka, cA, cHA) => -lg(Ka) + log(cA / cHA),
 };
 
 /* ───────── formázás ───────── */
@@ -163,21 +168,21 @@ const GEN = {
       return { q: `Mennyi a ${hu(c, 4).replace(/0+$/, "")} mol/dm³ koncentrációjú ${n}-oldat (${f}) pH-ja?`, ask: "pH", ans: p,
         steps: [`${f}: erős sav → teljesen disszociál.`, `${f} + H₂O → H₃O⁺ + savmaradék-ion (1 : 1)`,
           `Nincs egyensúly és felesleg: [H₃O⁺] = c(${f}).`, `[H₃O⁺] = ${cs(c)} mol/dm³`,
-          `pH = −lg ${cs(c)} = <b>${hu(p)}</b>. Ellenőrzés: sav → pH &lt; 7 ✓`],
-        traps: [{ v: 14 - p, msg: "Ez 14 − pH. Savnál a pH közvetlenül −lg[H₃O⁺], nem kell 14-ből kivonni." }] };
+          `pH = −log ${cs(c)} = <b>${hu(p)}</b>. Ellenőrzés: sav → pH &lt; 7 ✓`],
+        traps: [{ v: 14 - p, msg: "Ez 14 − pH. Savnál a pH közvetlenül −log[H₃O⁺], nem kell 14-ből kivonni." }] };
     },
     function erosLug() {
       const [f, n] = pick(BASES1), c = conc(1, 3), p = PH.strongBase(c, 1), poh = 14 - p;
       return { q: `Mennyi a ${hu(c, 4).replace(/0+$/, "")} mol/dm³ koncentrációjú ${n}-oldat (${f}) pH-ja?`, ask: "pH", ans: p,
         steps: [`${f}: erős bázis → teljesen disszociál.`, `${f} → kation + OH⁻ (1 OH⁻)`, `[OH⁻] = c(${f})`,
           `[OH⁻] = ${cs(c)} mol/dm³ → pOH = ${hu(poh)}`, `pH = 14,00 − ${hu(poh)} = <b>${hu(p)}</b>. Ellenőrzés: lúg → pH &gt; 7 ✓`],
-        traps: [{ v: poh, msg: "Ez a pOH! Lúgnál −lg[OH⁻] a pOH, utána pH = 14 − pOH." }] };
+        traps: [{ v: poh, msg: "Ez a pOH! Lúgnál −log[OH⁻] a pOH, utána pH = 14 − pOH." }] };
     },
     function pHbolC() {
       const [f, n] = pick(ACIDS_S), p = round(R(1.1, 3.9), 2), c = 10 ** -p;
       return { q: `Egy ${n}oldat (${f}) pH-ja ${hu(p)}. Mekkora a koncentrációja?`, ask: "c", unit: "mol/dm³", ans: c,
         steps: [`${f}: erős sav → c(${f}) = [H₃O⁺].`, `1 ${f} → 1 H₃O⁺`, `Visszafelé: pH-ból [H₃O⁺].`,
-          `[H₃O⁺] = 10^(−${hu(p)}) = ${cs(c)} mol/dm³`, `c(${f}) = <b>${cs(c)} mol/dm³</b>. Ellenőrzés: −lg ${cs(c)} = ${hu(p)} ✓`],
+          `[H₃O⁺] = 10^(−${hu(p)}) = ${cs(c)} mol/dm³`, `c(${f}) = <b>${cs(c)} mol/dm³</b>. Ellenőrzés: −log ${cs(c)} = ${hu(p)} ✓`],
         traps: [{ v: p, msg: "Ez maga a pH. A koncentráció: [H₃O⁺] = 10^(−pH)." }] };
     },
     function higitas() {
@@ -186,7 +191,7 @@ const GEN = {
       return { q: `Egy pH = ${hu(p0, 1)} ${acid ? "sósavat" : "NaOH-oldatot"} vízzel a ${k}-szorosára hígítunk. Mennyi lesz a pH?`, ask: "pH", ans: p,
         steps: [`${acid ? "Erős sav" : "Erős lúg"} → a ${acid ? "[H₃O⁺]" : "[OH⁻]"} egyenesen arányos a koncentrációval.`,
           `Hígításkor az anyagmennyiség nem változik, csak a térfogat nő.`, `${k}-szoros hígítás → a koncentráció ${k}-ad részére csökken.`,
-          `lg ${k} = ${dk} → ${dk} pH-egység változás`, `${acid ? "Sav: a pH nő" : "Lúg: a pH csökken"} (7 felé): pH = <b>${hu(p)}</b>`],
+          `log ${k} = ${dk} → ${dk} pH-egység változás`, `${acid ? "Sav: a pH nő" : "Lúg: a pH csökken"} (7 felé): pH = <b>${hu(p)}</b>`],
         traps: [{ v: acid ? p0 - dk : p0 + dk, msg: "Rossz irány! Hígítva az oldat a semleges 7 felé közeledik." }] };
     },
   ],
@@ -197,14 +202,14 @@ const GEN = {
         steps: [`${f}: erős bázis → teljesen disszociál.`, `${f} → M²⁺ + <b>2 OH⁻</b>`, `[OH⁻] = 2 · c = 2 · ${cs(c)}`,
           `[OH⁻] = ${cs(2 * c)} mol/dm³ → pOH = ${hu(poh)}`, `pH = 14,00 − ${hu(poh)} = <b>${hu(p)}</b>`],
         traps: [{ v: PH.strongBase(c, 1), msg: "Egy molekulából 2 OH⁻ lesz! [OH⁻] = 2·c." },
-          { v: poh, msg: "Ez a pOH. pH = 14 − pOH." }, { v: -lg(c), msg: "Ez −lg c – lúgnál ez a pOH lenne, és a 2 OH⁻ is kimaradt." }] };
+          { v: poh, msg: "Ez a pOH. pH = 14 − pOH." }, { v: -lg(c), msg: "Ez −log c – lúgnál ez a pOH lenne, és a 2 OH⁻ is kimaradt." }] };
     },
     function osszeontes() {
       let ca, Va, cb, Vb, r;
       do { ca = pick([0.05, 0.08, 0.1, 0.12, 0.15, 0.2]); cb = pick([0.05, 0.08, 0.1, 0.12, 0.15, 0.2]);
         Va = pick([10, 15, 20, 25, 30, 40, 50]); Vb = pick([10, 15, 20, 25, 30, 40, 50]); r = PH.mix(ca, Va, cb, Vb);
       } while (Math.abs(r.nh - r.noh) < 0.1 * Math.max(r.nh, r.noh));
-      const wrongV = r.side === "H" ? -lg(r.n / Va) : 14 + lg(r.n / Vb);
+      const wrongV = r.side === "H" ? -lg(r.n / Va) : 14 + log(r.n / Vb);
       return { q: `${hu(Va, 1)} cm³ ${hu(ca, 3).replace(/0$/, "")} mol/dm³ sósavhoz ${hu(Vb, 1)} cm³ ${hu(cb, 3).replace(/0$/, "")} mol/dm³ NaOH-oldatot öntünk. Mennyi a pH?`, ask: "pH", ans: r.pH,
         steps: [`Erős sav + erős lúg → közömbösítés: H₃O⁺ + OH⁻ → 2 H₂O`,
           `n(H₃O⁺) = ${hu(ca, 3)} · ${hu(Va, 1)} = ${hu(r.nh, 2)} mmol;  n(OH⁻) = ${hu(cb, 3)} · ${hu(Vb, 1)} = ${hu(r.noh, 2)} mmol`,
@@ -256,14 +261,14 @@ const GEN = {
       const pKa = -lg(a[2]), p = PH.buffer(a[2], cA, cHA);
       return { q: `Egy oldat 1 dm³-ében ${hu(cHA, 2)} mol ${a[1]} (${a[0]}) és ${hu(cA, 2)} mol nátriumsója (${a[3]}) van. Mennyi a pH?`, given: `Kₐ = ${K(a[2])}`, ask: "pH", ans: p,
         steps: [`Gyenge sav + a konjugált bázisa → <b>puffer</b>.`, `${a[0]} + H₂O ⇌ H₃O⁺ + ${a[3]} – az ${a[3]} kezdeti cellája nem 0!`,
-          `Henderson–Hasselbalch: pH = pKₐ + lg([A⁻]/[HA]); pKₐ = −lg ${K(a[2])} = ${hu(pKa)}`,
-          `[A⁻]/[HA] = ${hu(cA, 2)} / ${hu(cHA, 2)} = ${hu(cA / cHA, 3)}`, `pH = ${hu(pKa)} + lg ${hu(cA / cHA, 3)} = <b>${hu(p)}</b>`],
-        traps: [{ v: -lg(a[2]) + lg(cHA / cA), msg: "Fordítva a hányados! pH = pKₐ + lg([A⁻]/[HA]) – a só (A⁻) van fölül." },
+          `Henderson–Hasselbalch: pH = pKₐ + log([A⁻]/[HA]); pKₐ = −log ${K(a[2])} = ${hu(pKa)}`,
+          `[A⁻]/[HA] = ${hu(cA, 2)} / ${hu(cHA, 2)} = ${hu(cA / cHA, 3)}`, `pH = ${hu(pKa)} + log ${hu(cA / cHA, 3)} = <b>${hu(p)}</b>`],
+        traps: [{ v: -lg(a[2]) + log(cHA / cA), msg: "Fordítva a hányados! pH = pKₐ + log([A⁻]/[HA]) – a só (A⁻) van fölül." },
           { v: -lg(PH.weakApprox(a[2], cHA)), msg: "Ez a tiszta sav pH-ja lenne. Itt van kezdeti A⁻ is → puffer." }] };
     },
     function hidrolizis() {
       const s = pick(SALTS), c = pick([0.05, 0.1, 0.2, 0.5]), Kx = Kw / s[3], x = PH.weakApprox(Kx, c);
-      const acid = s[2] === "acid", p = acid ? -lg(x) : 14 + lg(x);
+      const acid = s[2] === "acid", p = acid ? -lg(x) : 14 + log(x);
       return { q: `Mennyi a ${hu(c, 2)} mol/dm³ koncentrációjú ${s[1]}-oldat (${s[0]}) pH-ja?`,
         given: `${acid ? "Kb(NH₃)" : "Kₐ(sav)"} = ${K(s[3])}`, ask: "pH", ans: p,
         steps: [`Só – de az egyik ionja ${acid ? "gyenge sav" : "gyenge bázis"} → hidrolizál.`, s[4],
@@ -271,7 +276,7 @@ const GEN = {
           `[${acid ? "H₃O⁺" : "OH⁻"}] = ${cs(x)}${acid ? "" : ` → pOH = ${hu(-lg(x))}`}`,
           `pH = <b>${hu(p)}</b> (${acid ? "savas" : "lúgos"} só ✓)`],
         traps: [{ v: 7, msg: "Nem minden só semleges! Ha az egyik ion gyenge savból/bázisból származik, hidrolizál." },
-          { v: acid ? 14 + lg(x) : -lg(x), msg: acid ? "Rossz irány: az NH₄⁺ protont AD le → savas." : "Ez a pOH – vagy rossz irány: az anion protont vesz fel → OH⁻ keletkezik → lúgos." }] };
+          { v: acid ? 14 + log(x) : -lg(x), msg: acid ? "Rossz irány: az NH₄⁺ protont AD le → savas." : "Ez a pOH – vagy rossz irány: az anion protont vesz fel → OH⁻ keletkezik → lúgos." }] };
     },
     function visszafele() {
       const a = pick(WEAK.filter(w => w[2] > 1e-5 && w[2] < 1e-3)), p = round(R(2.6, 3.6), 2), x = 10 ** -p, c0 = x + x * x / a[2];
