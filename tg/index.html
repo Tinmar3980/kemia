@@ -9,373 +9,76 @@
 <meta name="theme-color" content="#0b7a6a">
 <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tg.css">
 <style>
-:root{
-  --bg:#f6f7fb;--surface:#fff;--surface-2:#eef1f7;--ink:#0d1526;--muted:#4b5872;--line:#d9dfeb;
-  --accent:#0b7a6a;--accent-bg:#e3f6f2;--ok:#1b7a3d;--ok-bg:#e4f5e9;--bad:#b3261e;--bad-bg:#fdeceb;
-  --warn:#8a5a00;--warn-bg:#fff4d6;
-  --shadow:0 1px 2px rgba(13,21,38,.06),0 8px 24px rgba(13,21,38,.06);color-scheme:light;
-}
-:root[data-theme="dark"]{
-  --bg:#070c18;--surface:#0e1629;--surface-2:#141e36;--ink:#eaf2ff;--muted:#a3b1cc;--line:#25314d;
-  --accent:#3fdcc0;--accent-bg:#0b2621;--ok:#5fd68a;--ok-bg:#0f2a1a;--bad:#ff8a80;--bad-bg:#2e1214;
-  --warn:#ffcf6b;--warn-bg:#2b2310;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);color-scheme:dark;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#070c18;--surface:#0e1629;--surface-2:#141e36;--ink:#eaf2ff;--muted:#a3b1cc;--line:#25314d;
-  --accent:#3fdcc0;--accent-bg:#0b2621;--ok:#5fd68a;--ok-bg:#0f2a1a;--bad:#ff8a80;--bad-bg:#2e1214;
-  --warn:#ffcf6b;--warn-bg:#2b2310;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);color-scheme:dark}}
-*{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--ink);font:400 1rem/1.5 "Hanken Grotesk",system-ui,sans-serif;min-height:100dvh}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer;-webkit-tap-highlight-color:transparent}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
-.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
-.top .in{width:min(560px,100% - 32px);margin:auto;display:flex;align-items:center;gap:10px;min-height:54px}
-.top h1{font:700 1.02rem Sora;letter-spacing:-.01em;flex:1}
-.score{font:600 .8rem "JetBrains Mono";color:var(--muted);white-space:nowrap}
-.ib{border:1px solid var(--line);background:var(--surface);width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
-main{width:min(560px,100% - 32px);margin:14px auto 0;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
-.tabs,.lv{display:flex;gap:6px;margin-bottom:10px}
-.tabs button,.lv button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 6px;font-weight:700;font-size:.92rem;min-height:44px}
-.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
-.lv button[aria-pressed="true"]{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
-.tabs button:disabled{opacity:.5;cursor:default}
-.tabs small{display:block;font-weight:500;font-size:.7rem}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);animation:in .3s ease}
-@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.card,.fb.show{animation:none}}
-.eyebrow{font:600 .7rem "JetBrains Mono";letter-spacing:.13em;text-transform:uppercase;color:var(--accent)}
-.q{font:600 1.12rem/1.4 "Hanken Grotesk";margin:6px 0 4px}
-.given{color:var(--muted);font-size:.9rem;margin-bottom:12px}
-.ans{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.ans label{font-weight:700}
-.ans input{flex:1;min-width:120px;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-family:"JetBrains Mono";font-size:1.05rem;min-height:46px}
-.ans input:focus{border-color:var(--accent);outline:none}
-.unit{color:var(--muted);font-size:.9rem}
-.fmt{font-size:.78rem;color:var(--muted);margin-top:6px}
-.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.b{border:1px solid var(--line);background:var(--surface-2);border-radius:12px;padding:10px 14px;font-weight:700;min-height:44px}
-.b.main{background:var(--accent);border-color:var(--accent);color:var(--bg)}
-.fb{margin-top:12px;padding:12px 14px;border-radius:14px;display:none;font-size:.95rem}
-.fb.show{display:block;animation:in .25s}
-.fb.ok{background:var(--ok-bg);border-left:5px solid var(--ok)}
-.fb.no{background:var(--bad-bg);border-left:5px solid var(--bad)}
-.fb.tip{background:var(--warn-bg);border-left:5px solid var(--warn)}
-.fb>b:first-child{display:block;margin-bottom:2px}
-.steps{margin-top:12px;display:grid;gap:8px}
-.step{background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:.93rem;animation:in .25s}
-.step b{display:block;font-size:.78rem;color:var(--accent);font-family:"JetBrains Mono";letter-spacing:.04em}
-.m{font-family:"JetBrains Mono";font-size:.9em}
-.foot{margin-top:16px;color:var(--muted);font-size:.85rem;display:grid;gap:6px}
-.foot a{color:var(--accent);font-weight:700}
-.learn{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;background:var(--accent-bg);border:1px solid var(--accent);border-radius:16px;padding:12px 14px;margin-bottom:12px}
-.learn b{display:block;color:var(--accent)}
-.learn span{font-size:.85rem;color:var(--muted)}
-.learn i{font-style:normal;font-size:1.4rem;margin-left:auto;color:var(--accent)}
-.soon{padding:24px 16px;text-align:center;color:var(--muted)}
-sup,sub{line-height:0}
+.hello{margin:4px 0 14px}
+.hello h2{font:800 1.45rem/1.2 Sora,system-ui,sans-serif;letter-spacing:-.02em}
+.hello p{color:var(--muted);margin-top:4px}
+.topic{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px;border-top:5px solid var(--c)}
+.topic .k{font:600 .7rem "JetBrains Mono",monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--c)}
+.topic h3{font:800 1.25rem Sora,system-ui,sans-serif;letter-spacing:-.01em;margin:2px 0 4px}
+.topic p{color:var(--muted);font-size:.92rem}
+.acts{display:grid;gap:8px;margin-top:12px}
+.go{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:14px;padding:11px 13px;background:var(--bg);min-height:56px}
+.go:hover{border-color:var(--c)}
+.go .n{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-weight:800;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);flex:none}
+.go b{display:block}
+.go span{font-size:.82rem;color:var(--muted)}
+.go i{font-style:normal;margin-left:auto;color:var(--muted)}
+.pdfs{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:.85rem}
+.pdfs a{color:var(--c);font-weight:700}
+.prog{font:600 .72rem "JetBrains Mono",monospace;color:var(--muted)}
 </style>
 </head>
 <body>
 <header class="top"><div class="in">
+  <a class="back" href="../index.html" aria-label="Vissza a főoldalra">←</a>
   <h1>Tehetséggondozó gyakorló</h1>
-  <span class="score" id="score" aria-live="polite">0 / 0</span>
   <button class="ib" id="theme" aria-label="Világos / sötét mód">◐</button>
 </div></header>
 <main>
-  <a class="learn" href="ph-megertes.html"><div><b>Előbb értsd meg: a pH interaktívan</b><span>tippelj, húzz, cseppents · kb. 15 perc</span></div><i>→</i></a>
-  <div class="tabs" role="tablist" aria-label="Téma">
-    <button role="tab" aria-selected="true" id="t-ph">pH</button>
-    <button role="tab" aria-selected="false" disabled>Sav-bázis<small>hamarosan</small></button>
-    <button role="tab" aria-selected="false" disabled>Redox<small>hamarosan</small></button>
-  </div>
-  <div class="lv" aria-label="Szint">
-    <button data-lv="1" aria-pressed="true">★ könnyű</button>
-    <button data-lv="2" aria-pressed="false">★★ közepes</button>
-    <button data-lv="3" aria-pressed="false">★★★ nehéz</button>
-  </div>
-  <section class="card" id="card" aria-live="polite"></section>
-  <div class="foot">
-    <span>Öt lépés: 1. mi van az oldatban? · 2. mi adja a H₃O⁺/OH⁻-t? · 3. mennyi? · 4. [H₃O⁺] vagy [OH⁻] · 5. pH + ellenőrzés. 25 °C, Kw = 1,0·10⁻¹⁴.</span>
-    <span>Papíros feladatlap: <a href="pH_gyakorlo.pdf" download>pH-számítás (PDF)</a></span>
-  </div>
+  <div class="hello"><h2>Melyik témát gyakorlod ma?</h2><p>Minden témánál: <b>1.</b> előbb az interaktív lecke (megérteni), <b>2.</b> utána a gyakorló (begyakorolni, könnyűtől a nehézig).</p></div>
+
+  <section class="topic" style="--c:#d7263d">
+    <div class="k">1. téma</div><h3>pH-számítás</h3>
+    <p>Erős és gyenge savak, lúgok, összeöntés, puffer, sóhidrolízis.</p>
+    <div class="acts">
+      <a class="go" href="ph-megertes.html"><span class="n">1</span><div><b>Interaktív lecke</b><span>tippelj, húzz, cseppents · kb. 15 perc</span></div><i>→</i></a>
+      <a class="go" href="ph-gyakorlo.html"><span class="n">2</span><div><b>Számolós gyakorló</b><span>végtelen feladat · 3 szint <em class="prog" data-k="tg-ph"></em></span></div><i>→</i></a>
+    </div>
+    <div class="pdfs"><a href="pH_gyakorlo.pdf" download>feladatlap (PDF)</a></div>
+  </section>
+
+  <section class="topic" style="--c:#0b7a6a">
+    <div class="k">2. téma</div><h3>Savak, bázisok – mi keletkezik?</h3>
+    <p>Sav és bázis, oxidok, savmaradék-ionok, a só képlete, hajtóerő, mólarány, rendezés.</p>
+    <div class="acts">
+      <a class="go" href="sb-megertes.html"><span class="n">1</span><div><b>Interaktív lecke</b><span>17 lépés · kb. 20 perc</span></div><i>→</i></a>
+      <a class="go" href="sb-gyakorlo.html"><span class="n">2</span><div><b>Gyakorló</b><span>végtelen feladat · 3 szint <em class="prog" data-k="tg-sb"></em></span></div><i>→</i></a>
+    </div>
+    <div class="pdfs"><a href="sb_elmelet.pdf" download>elmélet (PDF)</a><a href="sb_gyakorlo.pdf" download>feladatlap (PDF)</a></div>
+  </section>
+
+  <section class="topic" style="--c:#3a7bd5">
+    <div class="k">3. téma</div><h3>Redoxireakciók – mi megy át?</h3>
+    <p>Oxidációs szám, oxidálószer és redukálószer, redoxi-sor, termékek, elektronmérleg.</p>
+    <div class="acts">
+      <a class="go" href="redox-megertes.html"><span class="n">1</span><div><b>Interaktív lecke</b><span>16 lépés · kb. 20 perc</span></div><i>→</i></a>
+      <a class="go" href="redox-gyakorlo.html"><span class="n">2</span><div><b>Gyakorló</b><span>végtelen feladat · 3 szint <em class="prog" data-k="tg-rx"></em></span></div><i>→</i></a>
+    </div>
+    <div class="pdfs"><a href="redox_elmelet.pdf" download>elmélet (PDF)</a><a href="redox_gyakorlo.pdf" download>feladatlap (PDF)</a></div>
+  </section>
 </main>
 <script>
-"use strict";
-/* ───────── számolás (tiszta függvények – a teszt is ezeket hívja) ───────── */
-const Kw = 1e-14;
-const lg = Math.log10;
-const PH = {
-  strongAcid: c => -lg(c),
-  strongBase: (c, n) => 14 + log(n * c),
-  weakApprox: (K, c) => Math.sqrt(K * c),
-  weakExact: (K, c) => (-K + Math.sqrt(K * K + 4 * K * c)) / 2,
-  mix: (ca, Va, cb, Vb) => {                       // mmol, cm³
-    const nh = ca * Va, noh = cb * Vb, V = Va + Vb;
-    if (nh > noh) return { side: "H", n: nh - noh, c: (nh - noh) / V, pH: -lg((nh - noh) / V), nh, noh, V };
-    return { side: "OH", n: noh - nh, c: (noh - nh) / V, pH: 14 + log((noh - nh) / V), nh, noh, V };
-  },
-  buffer: (Ka, cA, cHA) => -lg(Ka) + log(cA / cHA),
-};
-
-/* ───────── formázás ───────── */
-const SUP = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
-const hu = (x, d = 2) => x.toFixed(d).replace(".", ",");
-function sci(x, d = 2) {
-  if (x >= 0.01 && x < 100) return hu(x, x < 0.1 ? 4 : 3).replace(/0+$/, "").replace(/,$/, "");
-  const e = Math.floor(lg(x)); let m = x / 10 ** e;
-  if (+m.toFixed(d - 1) >= 10) { m /= 10; return `${hu(m, d - 1)}·10${String(e + 1).replace(/./g, ch => SUP[ch])}`; }
-  return `${hu(m, d - 1)}·10${String(e).replace(/./g, ch => SUP[ch])}`;
-}
-const cs = x => sci(x, 2);                          // koncentráció kiírás
-function parseNum(s) {
-  s = String(s).trim().replace(/\s/g, "").replace(/,/g, ".").replace(/[×x*·]/g, "*");
-  s = s.replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, m => "^" + [...m].map(ch => ({ "⁻": "-", "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9" })[ch]).join(""));
-  let m = s.match(/^([-+]?\d*\.?\d+)\*10\^?\(?([-+]?\d+)\)?$/);
-  if (m) return +m[1] * 10 ** +m[2];
-  m = s.match(/^10\^\(?([-+]?\d+(?:\.\d+)?)\)?$/);
-  if (m) return 10 ** +m[1];
-  if (/^[-+]?\d*\.?\d+(e[-+]?\d+)?$/i.test(s)) return +s;
-  return NaN;
-}
-
-/* ───────── véletlen ───────── */
-const R = (a, b) => a + Math.random() * (b - a);
-const pick = a => a[Math.floor(Math.random() * a.length)];
-const round = (x, d) => +x.toFixed(d);
-const conc = (kmin, kmax) => round(pick([1, 1.5, 2, 2.5, 3, 4, 5, 6, 8]) * 10 ** -Math.floor(R(kmin, kmax + 1)), 6);
-
-const ACIDS_S = [["HCl", "sósav"], ["HNO₃", "salétromsav"], ["HClO₄", "perklórsav"], ["HBr", "hidrogén-bromid"]];
-const BASES1 = [["NaOH", "nátrium-hidroxid"], ["KOH", "kálium-hidroxid"], ["LiOH", "lítium-hidroxid"]];
-const BASES2 = [["Ba(OH)₂", "bárium-hidroxid"], ["Ca(OH)₂", "kalcium-hidroxid"], ["Sr(OH)₂", "stroncium-hidroxid"]];
-const WEAK = [["CH₃COOH", "ecetsav", 1.75e-5, "CH₃COO⁻"], ["HCOOH", "hangyasav", 1.8e-4, "HCOO⁻"],
-  ["C₆H₅COOH", "benzoesav", 6.3e-5, "C₆H₅COO⁻"], ["HF", "hidrogén-fluorid", 6.8e-4, "F⁻"],
-  ["ClCH₂COOH", "klórecetsav", 1.4e-3, "ClCH₂COO⁻"], ["HOCl", "hipoklórossav", 3.0e-8, "OCl⁻"]];
-const WEAKB = [["NH₃", "ammónia", 1.8e-5, "NH₄⁺"], ["CH₃NH₂", "metil-amin", 4.4e-4, "CH₃NH₃⁺"], ["C₅H₅N", "piridin", 1.7e-9, "C₅H₅NH⁺"]];
-const SALTS = [["NH₄Cl", "ammónium-klorid", "acid", 1.8e-5, "NH₄⁺ + H₂O ⇌ NH₃ + H₃O⁺"],
-  ["CH₃COONa", "nátrium-acetát", "base", 1.75e-5, "CH₃COO⁻ + H₂O ⇌ CH₃COOH + OH⁻"],
-  ["HCOONa", "nátrium-formiát", "base", 1.8e-4, "HCOO⁻ + H₂O ⇌ HCOOH + OH⁻"]];
-const K = K => sci(K, 2);
-
-/* Minden generátor: {lv, q, given, ask:"pH"|"c", unit, ans, tol, steps[5], traps:[{v,msg}]} */
-const GEN = {
-  1: [
-    function erosSav() {
-      const [f, n] = pick(ACIDS_S), c = conc(1, 3), p = PH.strongAcid(c);
-      return { q: `Mennyi a ${hu(c, 4).replace(/0+$/, "")} mol/dm³ koncentrációjú ${n}-oldat (${f}) pH-ja?`, ask: "pH", ans: p,
-        steps: [`${f}: erős sav → teljesen disszociál.`, `${f} + H₂O → H₃O⁺ + savmaradék-ion (1 : 1)`,
-          `Nincs egyensúly és felesleg: [H₃O⁺] = c(${f}).`, `[H₃O⁺] = ${cs(c)} mol/dm³`,
-          `pH = −log ${cs(c)} = <b>${hu(p)}</b>. Ellenőrzés: sav → pH &lt; 7 ✓`],
-        traps: [{ v: 14 - p, msg: "Ez 14 − pH. Savnál a pH közvetlenül −log[H₃O⁺], nem kell 14-ből kivonni." }] };
-    },
-    function erosLug() {
-      const [f, n] = pick(BASES1), c = conc(1, 3), p = PH.strongBase(c, 1), poh = 14 - p;
-      return { q: `Mennyi a ${hu(c, 4).replace(/0+$/, "")} mol/dm³ koncentrációjú ${n}-oldat (${f}) pH-ja?`, ask: "pH", ans: p,
-        steps: [`${f}: erős bázis → teljesen disszociál.`, `${f} → kation + OH⁻ (1 OH⁻)`, `[OH⁻] = c(${f})`,
-          `[OH⁻] = ${cs(c)} mol/dm³ → pOH = ${hu(poh)}`, `pH = 14,00 − ${hu(poh)} = <b>${hu(p)}</b>. Ellenőrzés: lúg → pH &gt; 7 ✓`],
-        traps: [{ v: poh, msg: "Ez a pOH! Lúgnál −log[OH⁻] a pOH, utána pH = 14 − pOH." }] };
-    },
-    function pHbolC() {
-      const [f, n] = pick(ACIDS_S), p = round(R(1.1, 3.9), 2), c = 10 ** -p;
-      return { q: `Egy ${n}oldat (${f}) pH-ja ${hu(p)}. Mekkora a koncentrációja?`, ask: "c", unit: "mol/dm³", ans: c,
-        steps: [`${f}: erős sav → c(${f}) = [H₃O⁺].`, `1 ${f} → 1 H₃O⁺`, `Visszafelé: pH-ból [H₃O⁺].`,
-          `[H₃O⁺] = 10^(−${hu(p)}) = ${cs(c)} mol/dm³`, `c(${f}) = <b>${cs(c)} mol/dm³</b>. Ellenőrzés: −log ${cs(c)} = ${hu(p)} ✓`],
-        traps: [{ v: p, msg: "Ez maga a pH. A koncentráció: [H₃O⁺] = 10^(−pH)." }] };
-    },
-    function higitas() {
-      const acid = Math.random() < .6, k = pick([10, 100, 1000]), dk = lg(k);
-      const p0 = acid ? round(R(1, 2.6), 1) : round(R(11.4, 13), 1), p = acid ? p0 + dk : p0 - dk;
-      return { q: `Egy pH = ${hu(p0, 1)} ${acid ? "sósavat" : "NaOH-oldatot"} vízzel a ${k}-szorosára hígítunk. Mennyi lesz a pH?`, ask: "pH", ans: p,
-        steps: [`${acid ? "Erős sav" : "Erős lúg"} → a ${acid ? "[H₃O⁺]" : "[OH⁻]"} egyenesen arányos a koncentrációval.`,
-          `Hígításkor az anyagmennyiség nem változik, csak a térfogat nő.`, `${k}-szoros hígítás → a koncentráció ${k}-ad részére csökken.`,
-          `log ${k} = ${dk} → ${dk} pH-egység változás`, `${acid ? "Sav: a pH nő" : "Lúg: a pH csökken"} (7 felé): pH = <b>${hu(p)}</b>`],
-        traps: [{ v: acid ? p0 - dk : p0 + dk, msg: "Rossz irány! Hígítva az oldat a semleges 7 felé közeledik." }] };
-    },
-  ],
-  2: [
-    function lug2() {
-      const [f, n] = pick(BASES2), c = pick([0.001, 0.002, 0.0025, 0.004, 0.005, 0.008, 0.01, 0.015, 0.02]), p = PH.strongBase(c, 2), poh = 14 - p;
-      return { q: `Mennyi a ${hu(c, 4).replace(/0+$/, "")} mol/dm³ koncentrációjú ${n}-oldat (${f}) pH-ja?`, ask: "pH", ans: p,
-        steps: [`${f}: erős bázis → teljesen disszociál.`, `${f} → M²⁺ + <b>2 OH⁻</b>`, `[OH⁻] = 2 · c = 2 · ${cs(c)}`,
-          `[OH⁻] = ${cs(2 * c)} mol/dm³ → pOH = ${hu(poh)}`, `pH = 14,00 − ${hu(poh)} = <b>${hu(p)}</b>`],
-        traps: [{ v: PH.strongBase(c, 1), msg: "Egy molekulából 2 OH⁻ lesz! [OH⁻] = 2·c." },
-          { v: poh, msg: "Ez a pOH. pH = 14 − pOH." }, { v: -lg(c), msg: "Ez −log c – lúgnál ez a pOH lenne, és a 2 OH⁻ is kimaradt." }] };
-    },
-    function osszeontes() {
-      let ca, Va, cb, Vb, r;
-      do { ca = pick([0.05, 0.08, 0.1, 0.12, 0.15, 0.2]); cb = pick([0.05, 0.08, 0.1, 0.12, 0.15, 0.2]);
-        Va = pick([10, 15, 20, 25, 30, 40, 50]); Vb = pick([10, 15, 20, 25, 30, 40, 50]); r = PH.mix(ca, Va, cb, Vb);
-      } while (Math.abs(r.nh - r.noh) < 0.1 * Math.max(r.nh, r.noh));
-      const wrongV = r.side === "H" ? -lg(r.n / Va) : 14 + log(r.n / Vb);
-      return { q: `${hu(Va, 1)} cm³ ${hu(ca, 3).replace(/0$/, "")} mol/dm³ sósavhoz ${hu(Vb, 1)} cm³ ${hu(cb, 3).replace(/0$/, "")} mol/dm³ NaOH-oldatot öntünk. Mennyi a pH?`, ask: "pH", ans: r.pH,
-        steps: [`Erős sav + erős lúg → közömbösítés: H₃O⁺ + OH⁻ → 2 H₂O`,
-          `n(H₃O⁺) = ${hu(ca, 3)} · ${hu(Va, 1)} = ${hu(r.nh, 2)} mmol;  n(OH⁻) = ${hu(cb, 3)} · ${hu(Vb, 1)} = ${hu(r.noh, 2)} mmol`,
-          `Felesleg: ${hu(r.n, 2)} mmol ${r.side === "H" ? "H₃O⁺" : "OH⁻"}, össztérfogat ${hu(r.V, 1)} cm³`,
-          `[${r.side === "H" ? "H₃O⁺" : "OH⁻"}] = ${hu(r.n, 2)} / ${hu(r.V, 1)} = ${cs(r.c)} mol/dm³`,
-          r.side === "H" ? `pH = <b>${hu(r.pH)}</b> (sav maradt → pH &lt; 7 ✓)` : `pOH = ${hu(14 - r.pH)} → pH = <b>${hu(r.pH)}</b> (lúg maradt → pH &gt; 7 ✓)`],
-        traps: [{ v: wrongV, msg: "Nem az össztérfogattal osztottál! A felesleg a két oldat együttes térfogatában oszlik el." },
-          { v: 14 - r.pH, msg: r.side === "OH" ? "Ez a pOH – még ki kell vonni 14-ből." : "Fordítva: a sav van feleslegben, a pH 7 alatt lesz." }] };
-    },
-    function gyengeSav() {
-      let a, c, x, al;
-      do { a = pick(WEAK); c = pick([0.05, 0.08, 0.1, 0.15, 0.2, 0.25, 0.4, 0.5]); x = PH.weakApprox(a[2], c); al = x / c * 100; } while (al >= 5);
-      const p = -lg(x);
-      return { q: `Mennyi a ${hu(c, 2)} mol/dm³ koncentrációjú ${a[1]}-oldat (${a[0]}) pH-ja?`, given: `Kₐ = ${K(a[2])}`, ask: "pH", ans: p,
-        steps: [`${a[0]}: gyenge sav → egyensúly.`, `${a[0]} + H₂O ⇌ H₃O⁺ + ${a[3]} (1 : 1 : 1)`,
-          `Táblázat: egyensúlyi ${hu(c, 2)} − x | x | x → Kₐ = x²/(${hu(c, 2)} − x). Közelítés: x = √(Kₐ·c) = ${cs(x)}; α = ${hu(al)} % &lt; 5 % ✓`,
-          `[H₃O⁺] = ${cs(x)} mol/dm³`, `pH = <b>${hu(p)}</b>`],
-        traps: [{ v: -lg(c), msg: "Ez úgy jönne ki, mintha erős sav lenne. Gyenge sav csak részben disszociál → Kₐ kell." },
-          { v: -lg(a[2] * c), msg: "Kimaradt a gyökvonás: x² = Kₐ·c, tehát x = √(Kₐ·c)." }] };
-    },
-    function gyengeBazis() {
-      let b, c, x, al;
-      do { b = pick(WEAKB); c = pick([0.05, 0.1, 0.15, 0.2, 0.3, 0.5]); x = PH.weakApprox(b[2], c); al = x / c * 100; } while (al >= 5);
-      const poh = -lg(x), p = 14 - poh;
-      return { q: `Mennyi a ${hu(c, 2)} mol/dm³ koncentrációjú ${b[1]}-oldat (${b[0]}) pH-ja?`, given: `Kb = ${K(b[2])}`, ask: "pH", ans: p,
-        steps: [`${b[0]}: gyenge bázis → egyensúly.`, `${b[0]} + H₂O ⇌ ${b[3]} + OH⁻`,
-          `Kb = x²/(${hu(c, 2)} − x) → x = √(Kb·c) = ${cs(x)}; α = ${hu(al)} % &lt; 5 % ✓`,
-          `[OH⁻] = ${cs(x)} → pOH = ${hu(poh)}`, `pH = 14,00 − ${hu(poh)} = <b>${hu(p)}</b>`],
-        traps: [{ v: poh, msg: "Ez a pOH! Bázisnál x = [OH⁻], utána pH = 14 − pOH." }] };
-    },
-  ],
-  3: [
-    function pontos() {
-      let a, c, xa, xq, al;
-      do { a = pick(WEAK.filter(w => w[2] > 1e-5)); c = pick([0.001, 0.002, 0.005, 0.01, 0.02, 0.05]);
-        xa = PH.weakApprox(a[2], c); xq = PH.weakExact(a[2], c); al = xa / c * 100;
-      } while (al < 8 || (-lg(xq)) - (-lg(xa)) < 0.04);
-      const p = -lg(xq);
-      return { q: `Mennyi a ${sci(c)} mol/dm³ koncentrációjú ${a[1]}-oldat (${a[0]}) pH-ja? Előbb döntsd el: szabad közelíteni?`, given: `Kₐ = ${K(a[2])}`, ask: "pH", ans: p,
-        steps: [`${a[0]}: gyenge sav, de híg / viszonylag erős – figyelni kell!`, `${a[0]} + H₂O ⇌ H₃O⁺ + ${a[3]}`,
-          `Próba: x ≈ √(Kₐ·c) = ${cs(xa)} → α = ${hu(al)} % &gt; 5 % → <b>NEM szabad közelíteni</b>. x² + Kₐ·x − Kₐ·c = 0`,
-          `x = (−Kₐ + √(Kₐ² + 4·Kₐ·c)) / 2 = ${cs(xq)} mol/dm³`, `pH = <b>${hu(p)}</b> (a közelítés ${hu(-lg(xa))}-t adna)`],
-        traps: [{ v: -lg(xa), msg: `Ez a közelítő érték. Nézd meg α-t: ${hu(al)} % – ez 5 % fölött van, ezért a másodfokú egyenlet kell.` },
-          { v: -lg(c), msg: "Ez erős savként számolva. A Kₐ-t is fel kell használni." }] };
-    },
-    function puffer() {
-      const a = pick(WEAK.filter(w => w[2] < 1e-3)), cHA = pick([0.05, 0.1, 0.2, 0.3]), cA = pick([0.05, 0.1, 0.15, 0.2, 0.4]);
-      if (cA === cHA) return GEN[3][1]();
-      const pKa = -lg(a[2]), p = PH.buffer(a[2], cA, cHA);
-      return { q: `Egy oldat 1 dm³-ében ${hu(cHA, 2)} mol ${a[1]} (${a[0]}) és ${hu(cA, 2)} mol nátriumsója (${a[3]}) van. Mennyi a pH?`, given: `Kₐ = ${K(a[2])}`, ask: "pH", ans: p,
-        steps: [`Gyenge sav + a konjugált bázisa → <b>puffer</b>.`, `${a[0]} + H₂O ⇌ H₃O⁺ + ${a[3]} – az ${a[3]} kezdeti cellája nem 0!`,
-          `Henderson–Hasselbalch: pH = pKₐ + log([A⁻]/[HA]); pKₐ = −log ${K(a[2])} = ${hu(pKa)}`,
-          `[A⁻]/[HA] = ${hu(cA, 2)} / ${hu(cHA, 2)} = ${hu(cA / cHA, 3)}`, `pH = ${hu(pKa)} + log ${hu(cA / cHA, 3)} = <b>${hu(p)}</b>`],
-        traps: [{ v: -lg(a[2]) + log(cHA / cA), msg: "Fordítva a hányados! pH = pKₐ + log([A⁻]/[HA]) – a só (A⁻) van fölül." },
-          { v: -lg(PH.weakApprox(a[2], cHA)), msg: "Ez a tiszta sav pH-ja lenne. Itt van kezdeti A⁻ is → puffer." }] };
-    },
-    function hidrolizis() {
-      const s = pick(SALTS), c = pick([0.05, 0.1, 0.2, 0.5]), Kx = Kw / s[3], x = PH.weakApprox(Kx, c);
-      const acid = s[2] === "acid", p = acid ? -lg(x) : 14 + log(x);
-      return { q: `Mennyi a ${hu(c, 2)} mol/dm³ koncentrációjú ${s[1]}-oldat (${s[0]}) pH-ja?`,
-        given: `${acid ? "Kb(NH₃)" : "Kₐ(sav)"} = ${K(s[3])}`, ask: "pH", ans: p,
-        steps: [`Só – de az egyik ionja ${acid ? "gyenge sav" : "gyenge bázis"} → hidrolizál.`, s[4],
-          `${acid ? "Kₐ" : "Kb"} = Kw / ${acid ? "Kb" : "Kₐ"} = ${K(Kx)} → x = √(${K(Kx)} · ${hu(c, 2)}) = ${cs(x)}`,
-          `[${acid ? "H₃O⁺" : "OH⁻"}] = ${cs(x)}${acid ? "" : ` → pOH = ${hu(-lg(x))}`}`,
-          `pH = <b>${hu(p)}</b> (${acid ? "savas" : "lúgos"} só ✓)`],
-        traps: [{ v: 7, msg: "Nem minden só semleges! Ha az egyik ion gyenge savból/bázisból származik, hidrolizál." },
-          { v: acid ? 14 + log(x) : -lg(x), msg: acid ? "Rossz irány: az NH₄⁺ protont AD le → savas." : "Ez a pOH – vagy rossz irány: az anion protont vesz fel → OH⁻ keletkezik → lúgos." }] };
-    },
-    function visszafele() {
-      const a = pick(WEAK.filter(w => w[2] > 1e-5 && w[2] < 1e-3)), p = round(R(2.6, 3.6), 2), x = 10 ** -p, c0 = x + x * x / a[2];
-      return { q: `Egy ${a[1]}-oldat (${a[0]}) pH-ja ${hu(p)}. Mekkora a sav bemért koncentrációja?`, given: `Kₐ = ${K(a[2])}`, ask: "c", unit: "mol/dm³", ans: c0,
-        steps: [`Gyenge sav – most a pH ismert, a c₀ az ismeretlen.`, `${a[0]} + H₂O ⇌ H₃O⁺ + ${a[3]}`,
-          `x = [H₃O⁺] = 10^(−${hu(p)}) = ${cs(x)};  Kₐ = x²/(c₀ − x)`,
-          `c₀ = x + x²/Kₐ = ${cs(x)} + ${cs(x * x / a[2])}`, `c₀ = <b>${cs(c0)} mol/dm³</b>`],
-        traps: [{ v: x, msg: "Ez a [H₃O⁺]. Gyenge savnál a bemért koncentráció sokkal nagyobb ennél." },
-          { v: x * x / a[2], msg: "Majdnem! Ez a közelítés (c₀ ≈ x²/Kₐ). Pontosan: c₀ = x + x²/Kₐ – a szétesett x-et is hozzá kell adni." }] };
-    },
-  ],
-};
-
-/* ───────── ellenőrzés ───────── */
-function close(task, v, target) {
-  if (task.ask === "pH") return Math.abs(v - target) <= 0.02;
-  return Math.abs(v - target) / target <= 0.02;
-}
-function judge(task, raw) {
-  const v = parseNum(raw);
-  if (!isFinite(v)) return { kind: "tip", msg: task.ask === "pH" ? "Számot írj be, pl. 2,37" : "Számot írj be, pl. 3,98·10⁻³ vagy 0,00398 vagy 3,98e-3" };
-  if (close(task, v, task.ans)) return { kind: "ok" };
-  for (const t of task.traps || []) if (!close(task, t.v, task.ans) && close(task, v, t.v)) return { kind: "no", msg: t.msg };
-  if (task.ask === "pH" && (v < 0 || v > 14)) return { kind: "no", msg: "Vizes oldatban a pH itt 0 és 14 között van." };
-  if (task.ask === "pH" && Math.abs(v - task.ans) <= 0.06) return { kind: "no", msg: "Nagyon közel vagy – kerekítési hiba? Számolj végig több tizedessel, és a végén kerekíts 2 tizedesre." };
-  return { kind: "no", msg: "Nem jó. Nézd meg a lépéseket – kérj segítséget lépésenként." };
-}
-
-/* ───────── felület ───────── */
-let level = 1, task = null, shown = 0, tries = 0, done = false, ok = 0, all = 0;
-const $ = s => document.querySelector(s);
-const card = $("#card");
-function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-
-function newTask() {
-  task = pick(GEN[level])(); shown = 0; tries = 0; done = false;
-  card.innerHTML = `
-    <div class="eyebrow">${"★".repeat(level)} pH-számítás</div>
-    <p class="q">${task.q}</p>
-    ${task.given ? `<p class="given m">${task.given}</p>` : ""}
-    <div class="ans">
-      <label for="in">${task.ask === "pH" ? "pH =" : "c₀ ="}</label>
-      <input id="in" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="${task.ask === "pH" ? "pl. 2,37" : "pl. 3,98e-3"}">
-      ${task.unit ? `<span class="unit">${task.unit}</span>` : ""}
-    </div>
-    <div class="fmt">${task.ask === "pH" ? "Két tizedesre (±0,02 elfogadva)." : "Írhatod így is: 0,00398 · 3,98e-3 · 3,98·10^-3 (±2 %)."}</div>
-    <div class="btns">
-      <button class="b main" id="chk">Ellenőrzés</button>
-      <button class="b" id="hint">Segítség: 1. lépés</button>
-      <button class="b" id="next">Új feladat →</button>
-    </div>
-    <div class="fb" id="fb" role="status"></div>
-    <div class="steps" id="steps"></div>`;
-  $("#chk").onclick = check; $("#hint").onclick = hint; $("#next").onclick = newTask;
-  $("#in").addEventListener("keydown", e => { if (e.key === "Enter") check(); });
-  $("#in").focus({ preventScroll: true });
-}
-function hint() {
-  if (shown >= 5) return;
-  const names = ["1. Mi van az oldatban?", "2. Mi adja a H₃O⁺ / OH⁻-t?", "3. Mennyi?", "4. [H₃O⁺] vagy [OH⁻]", "5. pH + ellenőrzés"];
-  const d = document.createElement("div"); d.className = "step";
-  d.innerHTML = `<b>${names[shown]}</b>${task.steps[shown]}`; $("#steps").appendChild(d); shown++;
-  $("#hint").textContent = shown < 5 ? `Segítség: ${shown + 1}. lépés` : "Minden lépés látszik";
-  if (shown === 5) $("#hint").disabled = true;
-}
-function check() {
-  if (done) return newTask();
-  const r = judge(task, $("#in").value), fb = $("#fb");
-  fb.className = "fb show " + (r.kind === "ok" ? "ok" : r.kind === "tip" ? "tip" : "no");
-  if (r.kind === "tip") { fb.innerHTML = r.msg; return; }
-  tries++;
-  if (r.kind === "ok") {
-    fb.innerHTML = `<b>Helyes! ✓</b>${shown ? `Segítséggel (${shown} lépés) – próbáld a következőt nélküle.` : "Segítség nélkül – szép!"}`;
-    if (tries === 1 && shown === 0) ok++;
-    all++; done = true; $("#chk").textContent = "Következő →";
-  } else {
-    fb.innerHTML = `<b>Még nem.</b>${r.msg}`;
-    if (tries >= 2 && shown < 5) { hint(); }
-    if (tries >= 4) { while (shown < 5) hint(); all++; done = true; $("#chk").textContent = "Következő →";
-      fb.innerHTML += `<br>A helyes válasz: <b class="m">${task.ask === "pH" ? hu(task.ans) : cs(task.ans) + " mol/dm³"}</b>`; }
-  }
-  $("#score").textContent = `${ok} / ${all}`;
-}
-document.querySelectorAll(".lv button").forEach(b => b.onclick = () => {
-  level = +b.dataset.lv; store("tg-lv", level);
-  document.querySelectorAll(".lv button").forEach(x => x.setAttribute("aria-pressed", x === b)); newTask();
-});
-$("#theme").onclick = () => {
-  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  const nx = cur === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = nx; store("tg-theme", nx);
-};
-(() => {
-  const t = load("tg-theme"); if (t) document.documentElement.dataset.theme = t;
-  const l = +load("tg-lv"); if (l >= 1 && l <= 3) { level = l; document.querySelectorAll(".lv button").forEach(x => x.setAttribute("aria-pressed", +x.dataset.lv === l)); }
-  newTask();
+(function () {
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  var t = get("tg-theme"); if (t) document.documentElement.dataset.theme = t;
+  document.getElementById("theme").onclick = function () {
+    var cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    var nx = cur === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = nx; try { localStorage.setItem("tg-theme", nx); } catch (e) {}
+  };
+  document.querySelectorAll(".prog").forEach(function (e) { var s = get(e.dataset.k + "-score"); if (s) e.textContent = "· utoljára " + s + " elsőre jó"; });
 })();
-if (typeof window !== "undefined") window.__TG = { PH, GEN, judge, parseNum, sci, hu };
 </script>
 </body>
 </html>

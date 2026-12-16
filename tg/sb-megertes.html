@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="kapu.js"></script>
+<title>Sav-bázis lecke</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b7a6a">
+<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7fb;--surface:#fff;--surface-2:#eef1f7;--ink:#0d1526;--muted:#4b5872;--line:#d9dfeb;
+  --accent:#0b7a6a;--accent-bg:#e3f6f2;--ok:#1b7a3d;--ok-bg:#e4f5e9;--bad:#b3261e;--bad-bg:#fdeceb;
+  --scene:#f9fbfe;--glass:#9fb3cc;--water:#dbe9f7;
+  --shadow:0 1px 2px rgba(13,21,38,.06),0 8px 24px rgba(13,21,38,.06);color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#070c18;--surface:#0e1629;--surface-2:#141e36;--ink:#eaf2ff;--muted:#a3b1cc;--line:#25314d;
+  --accent:#3fdcc0;--accent-bg:#0b2621;--ok:#5fd68a;--ok-bg:#0f2a1a;--bad:#ff8a80;--bad-bg:#2e1214;
+  --scene:#0a1224;--glass:#5d7395;--water:#1b2c4a;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#070c18;--surface:#0e1629;--surface-2:#141e36;--ink:#eaf2ff;--muted:#a3b1cc;--line:#25314d;
+  --accent:#3fdcc0;--accent-bg:#0b2621;--ok:#5fd68a;--ok-bg:#0f2a1a;--bad:#ff8a80;--bad-bg:#2e1214;
+  --scene:#0a1224;--glass:#5d7395;--water:#1b2c4a;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:400 1rem/1.5 "Hanken Grotesk",system-ui,sans-serif;min-height:100dvh}
+body.big{font-size:1.25rem}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+/* felső sáv */
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top .in{width:min(480px,100% - 24px);margin:auto;display:flex;align-items:center;gap:10px;min-height:54px}
+.back{text-decoration:none;color:var(--muted);font-weight:700;font-size:1.3rem;width:36px;height:36px;display:grid;place-items:center}
+.bar{flex:1;height:10px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .4s}
+.ib{border:1px solid var(--line);background:var(--surface);width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;font-size:.95rem}
+/* tartalom – mobil az alap */
+main{width:min(480px,100% - 24px);margin:14px auto 0;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.eyebrow{font:600 .7rem "JetBrains Mono";letter-spacing:.13em;text-transform:uppercase;color:var(--accent)}
+h2{font:700 1.3rem/1.22 Sora;letter-spacing:-.02em;margin:6px 0 8px}
+h2:focus{outline:none}
+.card{animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.txt{color:var(--muted);margin-bottom:10px}
+.txt b{color:var(--ink)}
+.scene{background:var(--scene);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin:6px 0 10px;box-shadow:var(--shadow)}
+.scene svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.hint{font-size:.85rem;color:var(--muted);text-align:center;margin:-2px 0 8px}
+.chem{font-family:"JetBrains Mono";font-size:.92em;background:var(--surface-2);padding:1px 6px;border-radius:6px;white-space:nowrap}
+.fb{margin-top:10px;padding:12px 14px;border-radius:14px;display:none;font-size:.95rem}
+.fb.show{display:block;animation:in .25s}
+.fb.ok{background:var(--ok-bg);border-left:5px solid var(--ok)}
+.fb.no{background:var(--bad-bg);border-left:5px solid var(--bad)}
+.fb>b:first-child{display:block;margin-bottom:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:8px 0}
+.pill{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;font-weight:700;min-height:44px}
+.pill.sel{border-color:var(--accent);background:var(--accent-bg)}
+.pill[disabled]{opacity:.5;cursor:default}
+.sw{width:52px;height:52px;border-radius:14px;border:3px solid var(--line);position:relative}
+.sw.sel{border-color:var(--ink);transform:scale(1.08)}
+.sw span{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:.68rem;color:var(--muted);white-space:nowrap;margin-top:3px}
+.swrow{display:flex;justify-content:center;gap:12px;margin:6px 0 22px}
+.act{display:block;width:100%;border:0;border-radius:14px;padding:13px;font-weight:700;background:var(--surface-2);color:var(--ink);margin-top:6px;min-height:48px}
+.act.main{background:var(--accent);color:#fff}
+:root[data-theme="dark"] .act.main{color:#04201b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .act.main{color:#04201b}}
+.act[disabled]{opacity:.45;cursor:default}
+/* alsó sáv */
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+.foot .in{width:min(480px,100% - 24px);margin:auto;display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:10px 0}
+.btn{border:0;border-radius:14px;padding:14px;font-weight:700;background:var(--accent);color:#fff;min-height:50px}
+:root[data-theme="dark"] .btn:not(.ghost){color:#04201b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn:not(.ghost){color:#04201b}}
+.btn.ghost{background:var(--surface-2);color:var(--ink)}
+.btn[disabled]{background:var(--surface-2)!important;color:var(--muted)!important;cursor:default}
+/* PSE */
+.pse{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}
+.pse button{aspect-ratio:1/1;border:2px solid var(--line);border-radius:10px;background:var(--surface);font:700 .95rem Sora;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;transition:background .3s,border-color .3s}
+.pse button small{font:500 .55rem "JetBrains Mono";color:inherit;opacity:.85;margin-top:3px}
+.pse .gap{visibility:hidden}
+.pse button.c1{background:#3a7bd5;border-color:#3a7bd5;color:#fff}
+.pse button.c2{background:#8e55b8;border-color:#8e55b8;color:#fff}
+.pse button.c3{background:#d7263d;border-color:#d7263d;color:#fff}
+.pse button.miss{box-shadow:0 0 0 3px var(--bad)}
+.paint{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.paint button{border:3px solid transparent;border-radius:12px;padding:10px 4px;font-weight:700;color:#fff;min-height:46px}
+.paint button.sel{border-color:var(--ink)}
+.stepper{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0}
+.stepper button{width:48px;height:48px;border-radius:14px;border:2px solid var(--line);background:var(--surface);font-size:1.4rem;font-weight:700}
+.stepper output{font:800 2rem Sora;min-width:56px;text-align:center}
+input[type=range]{width:100%;accent-color:var(--accent);height:34px}
+.end{text-align:center}
+.score{font:800 3.2rem Sora;color:var(--accent);margin:6px 0}
+.sum{text-align:left;display:grid;gap:8px;margin:14px 0}
+.sum div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.95rem}
+@media (min-width:700px){h2{font-size:1.5rem}main{margin-top:24px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* tg-lecke kiegészítések */
+.col{display:grid;gap:8px;margin:10px 0}
+.pill.wide{width:100%;text-align:left}
+.pill.right{border-color:var(--ok);background:var(--ok-bg)}
+.pill.wrongc{border-color:var(--bad);background:var(--bad-bg)}
+.cls{display:grid;gap:8px;margin:8px 0}
+.clsrow{display:grid;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.clsrow .it{font-weight:700}
+.seg{display:flex;flex-wrap:wrap;gap:5px}
+.seg button{border:1.5px solid var(--line);background:var(--surface-2);border-radius:10px;padding:7px 10px;font-weight:600;font-size:.88rem;min-height:40px}
+.seg button.sel{border-color:var(--accent);background:var(--accent-bg)}
+.seg button.right{border-color:var(--ok);background:var(--ok-bg)}
+.seg button.wrongc{border-color:var(--bad);background:var(--bad-bg)}
+.saltw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.saltw .sb{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;font-size:1.2rem}
+.saltw .sf{grid-column:1/-1;text-align:center;font:800 1.7rem Sora}
+.saltw .sc{grid-column:1/-1;text-align:center;color:var(--muted)}
+.sf{text-align:center;font-size:1.25rem;margin:8px 0}
+.stp{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:6px}
+.stp button{width:38px;height:38px;border-radius:11px;border:1.5px solid var(--line);background:var(--surface-2);font-weight:800;font-size:1.1rem}
+.stp output{min-width:30px;text-align:center;font:800 1.3rem Sora;color:var(--accent)}
+.coefw{margin:10px 0}
+.eqr{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:6px 4px}
+.eqr i{font-style:normal;font-weight:800;color:var(--muted);padding:0 2px 10px}
+.cs{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700}
+.cs .stp button{width:32px;height:32px}
+.tl{width:100%;border-collapse:collapse;margin-top:10px;font-size:.9rem;background:var(--surface);border-radius:12px}
+.tl th,.tl td{border-bottom:1px solid var(--line);padding:5px;text-align:center}
+.tl td.g{color:var(--ok);font-weight:800}.tl td.r{color:var(--bad);font-weight:800}
+.ebar{display:grid;gap:6px;margin-top:10px}
+.ebar div{display:grid;grid-template-columns:80px 1fr 30px;align-items:center;gap:8px;font-size:.85rem}
+.ebar i{display:block;height:14px;border-radius:7px;transition:width .3s}
+.ebar b{text-align:right}
+.oxw{text-align:center;margin:10px 0}
+.oxw .big1{font:800 2rem Sora;margin:4px 0}
+.oxeq{margin-top:10px;font-size:1.02rem}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="back" href="index.html" aria-label="Vissza a menübe">×</a>
+  <div class="bar" role="progressbar" aria-label="Haladás" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bar"></i></div>
+  <button class="ib" id="bigBtn" title="Kivetítés mód (nagy betű)" aria-pressed="false">⤢</button>
+  <button class="ib" id="themeBtn" title="Világos / sötét mód" aria-label="Világos / sötét mód">◐</button>
+</div></header>
+<main id="main"></main>
+<div class="foot"><div class="in">
+  <button class="btn ghost" id="backBtn">Vissza</button>
+  <button class="btn" id="nextBtn">Tovább</button>
+</div></div>
+
+<script src="kemia.js"></script>
+<script>
+'use strict';
+/* =========================================================
+   Segédek
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const KEY = 'tg-sb-megertes-v1';
+function el(tag, attrs, parent){
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs||{}) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function txt(parent, x, y, s, attrs){
+  const t = el('text', Object.assign({x, y, 'text-anchor':'middle', 'dominant-baseline':'central', 'font-family':'Hanken Grotesk', 'font-weight':700, 'font-size':13, fill:'currentColor'}, attrs||{}), parent);
+  t.textContent = s; return t;
+}
+function svgPoint(svg, e){
+  const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+  return p.matrixTransform(svg.getScreenCTM().inverse());
+}
+function moveTo(g, x, y){ g._x = x; g._y = y; g.setAttribute('transform', `translate(${x},${y})`); }
+function tween(ms, fn){
+  return new Promise(res => {
+    if (RM || ms <= 0){ fn(1); return res(); }
+    const t0 = performance.now();
+    (function f(now){ const t = Math.min(1, (now - t0) / ms); fn(t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2); t < 1 ? requestAnimationFrame(f) : res(); })(t0);
+  });
+}
+const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
+function glide(g, x, y, ms){ const x0 = g._x, y0 = g._y; return tween(ms, t => moveTo(g, x0 + (x - x0)*t, y0 + (y - y0)*t)); }
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function fmt(x, d){ return x.toFixed(d).replace('.', ','); }
+function sup(n){ const m = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'}; return String(n).split('').map(c => m[c]).join(''); }
+function sci(x){ const e = Math.floor(Math.log10(x) + 1e-9), m = x / Math.pow(10, e); return (Math.abs(m - 1) < .05 ? '' : fmt(m, 1) + '·') + '10' + sup(e); }
+function hexRgb(h){ return [1,3,5].map(i => parseInt(h.slice(i, i+2), 16)); }
+function mix(a, b, t){ const A = hexRgb(a), B = hexRgb(b); return 'rgb(' + A.map((v,j) => Math.round(v + (B[j]-v)*t)).join(',') + ')'; }
+
+/* lila káposzta indikátor (közelítő színskála) */
+const STOPS = [[0,'#c8102e'],[2,'#d7263d'],[4,'#d0579e'],[6,'#8e55b8'],[7,'#5d5fc4'],[8,'#3a7bd5'],[10,'#1e9c8f'],[12,'#43a047'],[14,'#e3c935']];
+function phColor(p){
+  for (let k = 0; k < STOPS.length - 1; k++){ const [a,ca] = STOPS[k], [b,cb] = STOPS[k+1]; if (p >= a && p <= b) return mix(ca, cb, (p-a)/(b-a)); }
+  return STOPS[STOPS.length-1][1];
+}
+function phGradient(defs, id, vertical){
+  const g = el('linearGradient', vertical ? {id, x1:0, y1:0, x2:0, y2:1} : {id, x1:0, y1:0, x2:1, y2:0}, defs);
+  STOPS.forEach(([p,c]) => el('stop', {offset: (p/14*100)+'%', 'stop-color': c}, g));
+}
+
+/* atomok – kalottamodell színei (CPK) */
+const AT = { H:['#ffffff','#8a97ab',11], O:['#e53935','#a32020',19], Cl:['#43a047','#2b6e2e',21], N:['#3f51b5','#283593',19], C:['#455a64','#263238',17], Na:['#8e6bd1','#5b3fa0',9] };
+function atom(parent, x, y, sym, r){
+  const [f, s, r0] = AT[sym]; r = r || r0;
+  const g = el('g', {}, parent);
+  el('circle', {cx:x, cy:y, r, fill:f, stroke:s, 'stroke-width':1.5}, g);
+  el('circle', {cx:x - r*.35, cy:y - r*.35, r:r*.3, fill:'#fff', opacity:.35}, g);
+  txt(g, x, y, sym, {'font-size': r > 14 ? 13 : 10, fill: sym === 'H' ? '#33415c' : '#fff'});
+  return g;
+}
+/* kis ion-jelek a részecskenézethez */
+function ion(parent, x, y, kind){
+  const g = el('g', {}, parent); moveTo(g, x, y);
+  const spec = {
+    H3O: ['#e53935','+', 7], Cl: ['#43a047','−', 7], OH: ['#1e88e5','−', 7], Na: ['#8e6bd1','+', 5],
+    HA:  ['#607d8b','', 7], A: ['#607d8b','−', 7], W: ['#9cc3e8','', 5]
+  }[kind];
+  el('circle', {r:spec[2], fill:spec[0], stroke:'rgba(0,0,0,.25)', 'stroke-width':1}, g);
+  if (kind === 'HA' || kind === 'A') el('circle', {cx:6, cy:-3, r:4.5, fill:'#e53935', stroke:'rgba(0,0,0,.25)'}, g);
+  if (kind === 'H3O'){ el('circle', {cx:-6, cy:-5, r:3, fill:'#fff'}, g); el('circle', {cx:6, cy:-5, r:3, fill:'#fff'}, g); el('circle', {cx:0, cy:7, r:3, fill:'#fff'}, g); }
+  if (spec[1]) txt(g, 0, 0, spec[1], {'font-size':11, fill:'#fff'});
+  g._kind = kind; return g;
+}
+function beaker(parent, x, y, w, h, liquidColor){
+  const g = el('g', {}, parent);
+  const liq = el('rect', {x:x+3, y:y+h*.22, width:w-6, height:h*.78-3, rx:10, fill:liquidColor||'var(--water)', class:'liq'}, g);
+  el('path', {d:`M${x} ${y} v${h-12} q0 12 12 12 h${w-24} q12 0 12 -12 v${-(h-12)}`, fill:'none', stroke:'var(--glass)', 'stroke-width':3, 'stroke-linecap':'round'}, g);
+  return {g, liq, top:y+h*.22, x, y, w, h};
+}
+function scene(card, vw, vh, label){
+  const box = document.createElement('div'); box.className = 'scene'; card.appendChild(box);
+  const svg = el('svg', {viewBox:`0 0 ${vw} ${vh}`, role:'img', 'aria-label':label||''}, box);
+  svg.style.color = 'var(--ink)';
+  return svg;
+}
+/* húzás + koppintásos tartalék (akadálymentesség, pontatlan ujj) */
+function draggable(svg, g, opt){
+  g.style.cursor = 'grab'; g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button');
+  if (opt.label) g.setAttribute('aria-label', opt.label);
+  let st = null;
+  g.addEventListener('pointerdown', e => {
+    if (opt.locked && opt.locked()) return;
+    e.preventDefault(); e.stopPropagation(); try { g.setPointerCapture(e.pointerId); } catch(err){}
+    const p = svgPoint(svg, e); st = {px:p.x, py:p.y, ox:g._x, oy:g._y, moved:false};
+    g.style.cursor = 'grabbing'; g.parentNode.appendChild(g);
+  });
+  g.addEventListener('pointermove', e => {
+    if (!st) return; const p = svgPoint(svg, e);
+    const dx = p.x - st.px, dy = p.y - st.py;
+    if (Math.hypot(dx, dy) > 4) st.moved = true;
+    if (st.moved){ const c = opt.constrain ? opt.constrain(st.ox + dx, st.oy + dy) : [st.ox + dx, st.oy + dy]; moveTo(g, c[0], c[1]); opt.onMove && opt.onMove(); }
+  });
+  const end = () => { if (!st) return; const m = st.moved; st = null; g.style.cursor = 'grab'; m ? opt.onDrop(g._x, g._y) : (opt.onTap && opt.onTap()); };
+  g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+  g.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && opt.onTap){ e.preventDefault(); opt.onTap(); } });
+}
+function setSel(g, on){ g.style.filter = on ? 'drop-shadow(0 0 6px var(--accent))' : ''; }
+
+/* téma + kivetítés mód */
+(function(){
+  let t = null; try { t = localStorage.getItem('kemia-tema'); } catch(e){}
+  if (t) document.documentElement.dataset.theme = t;
+  $('#themeBtn').onclick = () => {
+    const dark = getComputedStyle(document.documentElement).colorScheme === 'dark';
+    document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('kemia-tema', document.documentElement.dataset.theme); } catch(e){}
+  };
+  $('#bigBtn').onclick = e => e.currentTarget.setAttribute('aria-pressed', document.body.classList.toggle('big'));
+})();
+
+/* =========================================================
+   Állapot, keret
+   ========================================================= */
+let saved = store.get(KEY) || {};
+let i = 0, firstTry = saved.firstTry || {};
+const GRADED = [];
+function save(){ store.set(KEY, {i, firstTry}); }
+function mark(ok){ if (!(i in firstTry)) firstTry[i] = !!ok; save(); }
+function setNext(on, label){ const b = $('#nextBtn'); b.disabled = !on; b.textContent = label || 'Tovább'; }
+function feedback(card, ok, title, text){
+  let f = card.querySelector('.fb');
+  if (!f){ f = document.createElement('div'); f.setAttribute('role', 'status'); card.appendChild(f); }
+  f.className = 'fb show ' + (ok ? 'ok' : 'no'); f.innerHTML = `<b>${title}</b>${text}`;
+  requestAnimationFrame(() => {
+    const r = f.getBoundingClientRect(), fh = $('.foot').offsetHeight;
+    if (r.bottom > innerHeight - fh) window.scrollBy({top: r.bottom - innerHeight + fh + 12, behavior: RM ? 'auto' : 'smooth'});
+  });
+}
+function head(card, s){
+  card.innerHTML = `<div class="eyebrow">${s.eyebrow}</div><h2>${s.title}</h2>${s.text ? `<p class="txt">${s.text}</p>` : ''}`;
+}
+
+/* =========================================================
+   LÉPÉSEK
+   ========================================================= */
+const STEPS = [];
+
+/* =========================================================
+   Lecke-eszközök (közös a sav-bázis és a redox leckéhez)
+   ========================================================= */
+const FX = s => CH.F(s);
+const SG = v => CH.sgn(v);
+function para(c, html){ c.insertAdjacentHTML('beforeend', `<p class="txt" style="margin-top:8px">${html}</p>`); }
+function choice(c, opts, good, okT, noT, after){
+  const row = document.createElement('div'); row.className = 'col'; c.appendChild(row);
+  opts.forEach((o, k) => {
+    const b = document.createElement('button'); b.className = 'pill wide'; b.innerHTML = o; row.appendChild(b);
+    b.onclick = () => {
+      row.querySelectorAll('button').forEach(x => x.disabled = true); b.classList.add('sel');
+      row.children[good].classList.add('right');
+      const ok = k === good; mark(ok);
+      feedback(c, ok, ok ? 'Igen! ✓' : 'Nem egészen.', ok ? okT : (typeof noT === 'function' ? noT(k) : noT));
+      after && after(ok); setNext(true);
+    };
+  });
+  setNext(false, 'Válassz!');
+  return row;
+}
+/* több helyes válasz kijelölése */
+function multi(c, items, okT, noT){
+  const row = document.createElement('div'); row.className = 'row'; c.appendChild(row);
+  const sel = new Set();
+  items.forEach((it, k) => {
+    const b = document.createElement('button'); b.className = 'pill'; b.innerHTML = it.h; b.setAttribute('aria-pressed', 'false'); row.appendChild(b);
+    b.onclick = () => { if (sel.has(k)) sel.delete(k); else sel.add(k); b.classList.toggle('sel', sel.has(k)); b.setAttribute('aria-pressed', sel.has(k)); };
+  });
+  const go = document.createElement('button'); go.className = 'act main'; go.textContent = 'Ellenőrzés'; c.appendChild(go);
+  setNext(false, 'Jelöld ki!');
+  go.onclick = () => {
+    const miss = items.filter((it, k) => it.ok && !sel.has(k)), extra = items.filter((it, k) => !it.ok && sel.has(k)), ok = !miss.length && !extra.length;
+    mark(ok); go.disabled = true;
+    row.querySelectorAll('button').forEach((b, k) => { b.disabled = true; if (items[k].ok) b.classList.add('right'); else if (sel.has(k)) b.classList.add('wrongc'); });
+    feedback(c, ok, ok ? 'Mind eltalálva! ✓' : 'Nem egészen.', (ok ? '' : (miss.length ? `Kimaradt: ${miss.map(x => x.h).join(', ')}. ` : '') + (extra.length ? `Nem ide tartozik: ${extra.map(x => x.h).join(', ')}. ` : '')) + okT);
+    setNext(true);
+  };
+}
+/* csoportosítás: minden elemhez egy kategória */
+function classify(c, items, cats, explain){
+  const box = document.createElement('div'); box.className = 'cls'; c.appendChild(box);
+  const val = items.map(() => null);
+  items.forEach((it, k) => {
+    const r = document.createElement('div'); r.className = 'clsrow';
+    r.innerHTML = `<span class="it">${it.h}</span><span class="seg">${cats.map((ct, j) => `<button data-j="${j}">${ct}</button>`).join('')}</span>`;
+    box.appendChild(r);
+    r.querySelectorAll('button').forEach(b => b.onclick = () => { val[k] = +b.dataset.j; r.querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); });
+  });
+  const go = document.createElement('button'); go.className = 'act main'; go.textContent = 'Ellenőrzés'; c.appendChild(go);
+  setNext(false, 'Csoportosíts!');
+  go.onclick = () => {
+    if (val.some(v => v === null)) { feedback(c, false, 'Még nem kész.', 'Minden sorban válassz egy kategóriát!'); return; }
+    const bad = items.filter((it, k) => cats[val[k]] !== it.cat), ok = !bad.length; mark(ok); go.disabled = true;
+    box.querySelectorAll('.clsrow').forEach((r, k) => { r.querySelectorAll('button').forEach(b => { b.disabled = true; if (cats[+b.dataset.j] === items[k].cat) b.classList.add('right'); else if (b.classList.contains('sel')) b.classList.add('wrongc'); }); });
+    feedback(c, ok, ok ? 'Mind jó! ✓' : `${items.length - bad.length} / ${items.length} jó.`, explain);
+    setNext(true);
+  };
+}
+/* sóépítő: kation + anion darabszám */
+function saltW(c, cat, an, name, onOk){
+  let p = 1, q = 1;
+  const w = document.createElement('div'); w.className = 'saltw';
+  w.innerHTML = `<div class="sb"><b>${FX(cat.f)}</b><div class="stp"><button data-w="p" data-d="-1" aria-label="kation −">−</button><output id="sp">1</output><button data-w="p" data-d="1" aria-label="kation +">+</button></div></div>
+    <div class="sb"><b>${FX(an.f)}</b><div class="stp"><button data-w="q" data-d="-1" aria-label="anion −">−</button><output id="sq">1</output><button data-w="q" data-d="1" aria-label="anion +">+</button></div></div>
+    <div class="sf" id="sf"></div><div class="sc" id="sc"></div>`;
+  c.appendChild(w);
+  const form = () => { const part = (ion, n) => { const b = ion.f.split('^')[0]; return n === 1 ? b : (ion.poly ? `(${b})${n}` : b + n); }; return part(cat, p) + part(an, q); };
+  const draw = () => { $('#sp').textContent = p; $('#sq').textContent = q; $('#sf').textContent = FX(form()); const s = p * cat.z + q * an.z;
+    $('#sc').innerHTML = `${p}·(${SG(cat.z)}) + ${q}·(${SG(an.z)}) = <b style="color:${s ? 'var(--bad)' : 'var(--ok)'}">${s ? SG(s) : '0'}</b>`; };
+  let locked = false;
+  w.querySelectorAll('.stp button').forEach(b => b.onclick = () => { if (locked) return; if (b.dataset.w === 'p') p = Math.max(1, Math.min(6, p + +b.dataset.d)); else q = Math.max(1, Math.min(6, q + +b.dataset.d)); draw(); });
+  draw();
+  const go = document.createElement('button'); go.className = 'act main'; go.textContent = 'Ellenőrzés'; c.appendChild(go);
+  let tries = 0; setNext(false, 'Építsd meg!');
+  go.onclick = () => {
+    const s = p * cat.z + q * an.z; tries++;
+    if (s !== 0) { feedback(c, false, 'Még nem semleges.', s > 0 ? 'Több a pozitív töltés: kell még anion (vagy kevesebb kation).' : 'Több a negatív töltés: kell még kation (vagy kevesebb anion).'); return; }
+    if (CH.gcd(p, q) !== 1) { feedback(c, false, 'Semleges, de egyszerűsíthető!', 'A képletben a legkisebb egész arány áll.'); return; }
+    if (!(i in firstTry)) firstTry[i] = tries === 1; save(); locked = true; go.disabled = true;
+    feedback(c, true, 'Helyes! ✓', `<b>${FX(form())}</b> – ${name}. ${onOk || ''}`); setNext(true);
+  };
+}
+/* együttható-léptető élő atomszámlálással (+ opcionális elektronmérleg-sávval) */
+function coefW(c, L, R, opt){
+  opt = opt || {};
+  const cL = L.map(() => 1), cR = R.map(() => 1), all = [...L, ...R];
+  const w = document.createElement('div'); w.className = 'coefw';
+  const sp = (f, s, j) => `<div class="cs"><div class="stp"><button data-s="${s}" data-j="${j}" data-d="-1" aria-label="${FX(f)} −">−</button><output id="c${s}${j}">1</output><button data-s="${s}" data-j="${j}" data-d="1" aria-label="${FX(f)} +">+</button></div><span>${FX(f)}</span></div>`;
+  w.innerHTML = `<div class="eqr">${L.map((f, j) => sp(f, 'L', j)).join('<i>+</i>')}<i>→</i>${R.map((f, j) => sp(f, 'R', j)).join('<i>+</i>')}</div>${opt.ebar ? '<div class="ebar" id="eb"></div>' : ''}<table class="tl" id="tl"></table>`;
+  c.appendChild(w);
+  const draw = () => {
+    const t = CH.tally(L, R, cL, cR), keys = [...new Set([...Object.keys(t.L), ...Object.keys(t.R)])], hasQ = all.some(f => CH.charge(f));
+    $('#tl').innerHTML = `<tr><th></th>${keys.map(k => `<th>${k}</th>`).join('')}${hasQ ? '<th>töltés</th>' : ''}</tr>` + ['L', 'R'].map(s => `<tr><th>${s === 'L' ? 'bal' : 'jobb'}</th>${keys.map(k => `<td class="${t.L[k] === t.R[k] ? 'g' : 'r'}">${t[s][k] || 0}</td>`).join('')}${hasQ ? `<td class="${t.qL === t.qR ? 'g' : 'r'}">${SG(s === 'L' ? t.qL : t.qR) || 0}</td>` : ''}</tr>`).join('');
+    if (opt.ebar){ const [lost, gained] = opt.ebar(cL, cR), mx = Math.max(lost, gained, 1);
+      $('#eb').innerHTML = `<div><span>leadott e⁻</span><i style="width:${lost / mx * 100}%;background:#e8a33d"></i><b>${lost}</b></div><div><span>felvett e⁻</span><i style="width:${gained / mx * 100}%;background:#3a7bd5"></i><b>${gained}</b></div>`; }
+  };
+  let locked = false;
+  w.querySelectorAll('.stp button').forEach(b => b.onclick = () => { if (locked) return; const a = b.dataset.s === 'L' ? cL : cR, j = +b.dataset.j; a[j] = Math.max(1, Math.min(20, a[j] + +b.dataset.d)); $(`#c${b.dataset.s}${j}`).textContent = a[j]; draw(); });
+  draw();
+  const go = document.createElement('button'); go.className = 'act main'; go.textContent = 'Ellenőrzés'; c.appendChild(go);
+  let tries = 0; setNext(false, 'Rendezd!');
+  go.onclick = () => {
+    tries++;
+    if (!CH.isBalanced(L, R, cL, cR)) { const t = CH.tally(L, R, cL, cR); const bad = [...new Set([...Object.keys(t.L), ...Object.keys(t.R)])].filter(k => t.L[k] !== t.R[k]);
+      feedback(c, false, 'Még nem rendezett.', bad.length ? `Nem egyezik: <b>${bad.join(', ')}</b>. ${opt.tip || ''}` : 'Az atomok jók, de a töltés nem egyezik!'); return; }
+    if (!CH.isMinimal([...cL, ...cR])) { feedback(c, false, 'Rendezett, de egyszerűsíthető!', 'Oszd el az együtthatókat a legnagyobb közös osztóval.'); return; }
+    if (!(i in firstTry)) firstTry[i] = tries === 1; save(); locked = true; go.disabled = true;
+    feedback(c, true, 'Rendezett! ✓', `<b>${CH.eq(L, R, { L: cL, R: cR })}</b>. ${opt.okT || ''}`); setNext(true);
+  };
+}
+/* oxidációs-szám léptető élő egyenlettel */
+function oxW(c, sp, el, parts, q, ans, okT){
+  let x = 0;
+  const w = document.createElement('div'); w.className = 'oxw';
+  w.innerHTML = `<div class="big1">${FX(sp)}</div><div class="stp center"><button data-d="-1" aria-label="x −">−</button><output id="ox">0</output><button data-d="1" aria-label="x +">+</button></div><div class="oxeq" id="oxe"></div>`;
+  c.appendChild(w);
+  const draw = () => { $('#ox').textContent = SG(x) || '0'; const sum = parts.reduce((s, p) => s + p[0] * p[1], 0) + x * (parts.n || 1);
+    $('#oxe').innerHTML = `${parts.map(p => `${p[0] > 1 ? p[0] + '·' : ''}(${SG(p[1])})`).join(' + ')} + ${(parts.n || 1) > 1 ? (parts.n) + '·' : ''}(<b>${SG(x) || '0'}</b>) = <b style="color:${sum === q ? 'var(--ok)' : 'var(--bad)'}">${SG(sum) || '0'}</b> &nbsp; <span style="color:var(--muted)">(kell: ${SG(q) || '0'})</span>`; };
+  let locked = false;
+  w.querySelectorAll('.stp button').forEach(b => b.onclick = () => { if (locked) return; x = Math.max(-8, Math.min(8, x + +b.dataset.d)); draw(); });
+  draw();
+  const go = document.createElement('button'); go.className = 'act main'; go.textContent = 'Ellenőrzés'; c.appendChild(go);
+  let tries = 0; setNext(false, 'Állítsd be!');
+  go.onclick = () => { tries++;
+    if (x !== ans) { feedback(c, false, 'Még nem.', 'Állítsd x-et úgy, hogy az összeg kijöjjön (zöld legyen)!'); return; }
+    if (!(i in firstTry)) firstTry[i] = tries === 1; save(); locked = true; go.disabled = true;
+    feedback(c, true, 'Helyes! ✓', okT); setNext(true); };
+}
+
+/* 0 – nyitó */
+STEPS.push({ eyebrow:'Interaktív lecke · tehetséggondozás', title:'Mi keletkezik? – levezetni, nem bemagolni',
+  render(c){
+    head(c, this);
+    para(c, 'Ezer reakciót nem lehet megjegyezni – de <b>hét kérdéssel</b> bármelyiket le lehet vezetni. Ebben a leckében minden lépésben <b>először te próbálod</b>, és csak utána jön a magyarázat. A feladatok lépésről lépésre nehezednek. Kb. 20 perc.');
+    setNext(true, 'Kezdjük');
+  }});
+
+/* 1 – rejtvény: mi a bázis? */
+STEPS.push({ eyebrow:'Rejtvény', title:'Nincs bennük OH⁻ – mégis bázisok', graded:true,
+  text:'Az ammóniában (NH₃) nincs OH-csoport, a vizes oldata mégis lúgos. A kalcium-oxidban (CaO) sincs OH⁻, mégis közömbösíti a sósavat. <b>Mi a közös bennük?</b>',
+  render(c){
+    head(c, this);
+    choice(c, ['mindkettő <b>protont (H⁺) tud felvenni</b>', 'mindkettőben van oxigén', 'mindkettő fémet tartalmaz'], 0,
+      'Ez a <b>Brønsted–Lowry-definíció</b>: <b>sav = protondonor</b> (H⁺-t ad le), <b>bázis = protonakceptor</b> (H⁺-t vesz fel). Az NH₃ a víztől vesz fel protont: NH₃ + H₂O ⇌ NH₄⁺ + OH⁻. Az O²⁻ két protont is felvesz, és víz lesz belőle.',
+      k => k === 1 ? 'Az NH₃-ban nincs oxigén! A közös: <b>protont vesznek fel</b>. Bázis = protonakceptor.' : 'Az NH₃-ban nincs fém. A közös: <b>protont vesznek fel</b>. Bázis = protonakceptor.');
+  }});
+
+/* 2 – több kijelölés */
+STEPS.push({ eyebrow:'Alkalmazd!', title:'Melyik részecske bázis?', graded:true,
+  text:'Jelöld ki az <b>összeset</b>, amelyik protont (H⁺) tud felvenni!',
+  render(c){
+    head(c, this);
+    multi(c, [{h:'OH⁻', ok:true}, {h:'O²⁻', ok:true}, {h:'NH₃', ok:true}, {h:'CO₃²⁻', ok:true}, {h:'Na⁺'}, {h:'H₃O⁺'}, {h:'SO₃'}],
+      'Bázis: <b>OH⁻, O²⁻, NH₃, CO₃²⁻</b> – mind protont tud felvenni (a karbonátból szénsav lesz, ezért pezseg a mészkő savban). A Na⁺ pozitív, nem vonz protont; a H₃O⁺ protont <b>ad</b> (sav); a SO₃ „víz nélküli kénsav” – savas oxid.');
+  }});
+
+/* 3 – oxidok csoportosítása */
+STEPS.push({ eyebrow:'Csoportosíts!', title:'A két oldal: fémes és nemfémes', graded:true,
+  text:'Milyen jellegű oxid? Tipp: fém kis oxidációs számmal → bázisos; nemfém → savas; a határon → amfoter.',
+  render(c){
+    head(c, this);
+    classify(c, [{h:'CaO', cat:'bázisos'}, {h:'SO₃', cat:'savas'}, {h:'Na₂O', cat:'bázisos'}, {h:'CO₂', cat:'savas'}, {h:'Al₂O₃', cat:'amfoter'}, {h:'P₄O₁₀', cat:'savas'}, {h:'CO', cat:'közömbös'}, {h:'CrO₃', cat:'savas'}],
+      ['bázisos', 'savas', 'amfoter', 'közömbös'],
+      'Fém kis oxidációs számmal (+1, +2): <b>bázisos</b> (CaO, Na₂O). Nemfém: <b>savas</b> (SO₃, CO₂, P₄O₁₀). Határ: <b>amfoter</b> (Al₂O₃). Nemfém kis oxidációs számmal: <b>közömbös</b> (CO). Csapda: a <b>CrO₃</b> fém-oxid, de a Cr +6 → <b>savas</b>!');
+  }});
+
+/* 4 – oxidációs szám megmarad */
+STEPS.push({ eyebrow:'Tippelj!', title:'SO₃ + H₂O → ?', graded:true,
+  text:'A kén-trioxid vízzel savat ad. Melyiket?',
+  render(c){
+    head(c, this);
+    choice(c, ['H₂SO₄ (kénsav)', 'H₂SO₃ (kénessav)', 'H₂S (kénhidrogén)'], 0,
+      'A SO₃-ban a kén <b>+6</b>. Sav-bázis reakcióban <b>nem mozdul elektron</b>, csak H⁺ és O²⁻ cserél gazdát – ezért az oxidációs szám <b>megmarad</b>: a H₂SO₄-ban is +6. Ez a legfontosabb fogódzó!',
+      k => `A ${k === 1 ? 'H₂SO₃-ban' : 'H₂S-ben'} a kén ${k === 1 ? '+4' : '−2'} lenne – ehhez elektron kellene (redox). A víz ezt nem tudja: S +6 marad → <b>H₂SO₄</b>.`);
+  }});
+
+/* 5 – összeadás módszer, nehezebb */
+STEPS.push({ eyebrow:'Nehezebb', title:'N₂O₅ + H₂O → ?', graded:true,
+  text:'Ugyanaz a gondolat, de most két nitrogénatom van az oxidban.',
+  render(c){
+    head(c, this);
+    choice(c, ['HNO₃', 'H₂N₂O₆', 'HNO₂'], 0,
+      '<b>Összeadás:</b> N₂O₅ + H₂O = H₂N₂O₆ → két N van benne → <b>÷2 → HNO₃</b>. Ellenőrzés: N: +5 → +5 ✓. Ugyanígy: P₄O₁₀ + 6 H₂O = H₁₂P₄O₁₆ → ÷4 → H₃PO₄.',
+      k => k === 1 ? 'Az összeadás jó, de <b>egyszerűsíteni kell</b>: két N-atom → ÷2 → HNO₃.' : 'A HNO₂-ben a N +3 lenne – de az N₂O₅-ben +5. Megmarad → <b>HNO₃</b>.');
+  }});
+
+/* 6 – savmaradék */
+STEPS.push({ eyebrow:'Tippelj!', title:'Mi marad a foszforsavból?', graded:true,
+  text:'A H₃PO₄ mindhárom protonját leadja. Mi marad vissza?',
+  render(c){
+    head(c, this);
+    choice(c, ['PO₄³⁻', 'PO₄⁻', 'H₂PO₄⁻'], 0,
+      '<b>Annyi negatív töltés marad, ahány protont leadott</b>: 3 H⁺ → <b>PO₄³⁻</b> (foszfát). Lépcsőnként: H₂PO₄⁻ → HPO₄²⁻ → PO₄³⁻ – ezek a savanyú ionok (később még fontosak lesznek!).',
+      k => k === 1 ? 'Három proton ment el → három negatív töltés marad: <b>PO₄³⁻</b>.' : 'Ez csak egy proton leadása után marad (savanyú ion). Mindhárom után: <b>PO₄³⁻</b>.');
+  }});
+
+/* 7 – sóépítő 1 */
+STEPS.push({ eyebrow:'Építsd meg!', title:'A só képlete: a töltések összege 0', graded:true,
+  text:'Rakd össze a <b>kalcium-foszfátot</b>! Állítsd be, hány kation és hány anion kell.',
+  render(c){
+    head(c, this);
+    saltW(c, {f:'Ca^2+', z:2}, {f:'PO4^3-', z:-3, poly:true}, 'kalcium-foszfát (a csontok ásványa)', 'Gyors módszer: <b>keresztbe írás</b> – a Ca²⁺ töltése (2) lesz a foszfát indexe, a PO₄³⁻ töltése (3) a kalciumé.');
+  }});
+
+/* 8 – sóépítő 2 */
+STEPS.push({ eyebrow:'Építsd meg!', title:'Most egyszerűsíteni is kell?', graded:true,
+  text:'Rakd össze a <b>kalcium-szulfátot</b> (gipsz)!',
+  render(c){
+    head(c, this);
+    saltW(c, {f:'Ca^2+', z:2}, {f:'SO4^2-', z:-2, poly:true}, 'kalcium-szulfát (gipsz)', 'Keresztbe írva Ca₂(SO₄)₂ lenne – de a képletben a <b>legkisebb arány</b> áll: CaSO₄. Ha több kellene egy összetett ionból, zárójel jön: Al₂(SO₄)₃.');
+  }});
+
+/* 9 – melyik pár reagál */
+STEPS.push({ eyebrow:'Csoportosíts!', title:'Melyik pár reagál?', graded:true,
+  text:'Szabály: a <b>fémes oldal</b> (bázis, bázisos oxid) a <b>nemfémes oldallal</b> (sav, savas oxid) reagál.',
+  render(c){
+    head(c, this);
+    classify(c, [{h:'CaO + HCl', cat:'reagál'}, {h:'CO₂ + NaOH', cat:'reagál'}, {h:'CaO + CO₂', cat:'reagál'}, {h:'NaOH + KOH', cat:'nem'}, {h:'SO₂ + HCl', cat:'nem'}, {h:'CO + NaOH', cat:'nem'}],
+      ['reagál', 'nem'],
+      'Ellentétes oldal → reagál: <b>CaO + 2 HCl → CaCl₂ + H₂O</b> · <b>CO₂ + 2 NaOH → Na₂CO₃ + H₂O</b> · <b>CaO + CO₂ → CaCO₃</b> (itt víz sincs: az O²⁻ közvetlenül átkerül!). Azonos oldal: NaOH + KOH, SO₂ + HCl → semmi. A CO <b>közömbös</b> oxid – senkivel nem ad sót.');
+  }});
+
+/* 10 – részecskeszint: csapadék */
+STEPS.push({ eyebrow:'Tippelj, aztán nézd!', title:'Két pohár, két keverés', graded:true,
+  text:'1. pohár: NaCl- és KNO₃-oldat. 2. pohár: BaCl₂- és Na₂SO₄-oldat. Összeöntjük őket. <b>Hol történik reakció?</b>',
+  render(c){
+    head(c, this);
+    const svg = scene(c, 360, 200, 'Két pohár ionokkal');
+    const A = beaker(svg, 20, 25, 150, 150), B = beaker(svg, 190, 25, 150, 150);
+    txt(svg, 95, 192, '1: NaCl + KNO₃', {'font-size':12}); txt(svg, 265, 192, '2: BaCl₂ + Na₂SO₄', {'font-size':12});
+    const lab = (x, y, t, col) => { const g = el('g', {}, svg); moveTo(g, x, y); el('circle', {r:12, fill:col, opacity:.9}, g); txt(g, 0, 0, t, {'font-size':8.5, fill:'#fff'}); return g; };
+    const r = rng(4);
+    [['Na⁺','#8e6bd1'],['Cl⁻','#43a047'],['K⁺','#b07cc6'],['NO₃⁻','#607d8b'],['Na⁺','#8e6bd1'],['Cl⁻','#43a047'],['K⁺','#b07cc6'],['NO₃⁻','#607d8b']].forEach(([t, col]) => lab(36 + r() * 118, 70 + r() * 90, t, col));
+    const ba = [], so = [];
+    [['Na⁺','#8e6bd1'],['Cl⁻','#43a047'],['Na⁺','#8e6bd1'],['Cl⁻','#43a047']].forEach(([t, col]) => lab(206 + r() * 118, 70 + r() * 90, t, col));
+    for (let k = 0; k < 3; k++){ ba.push(lab(206 + r() * 118, 70 + r() * 80, 'Ba²⁺', '#d08c2c')); so.push(lab(206 + r() * 118, 70 + r() * 80, 'SO₄²⁻', '#c0392b')); }
+    choice(c, ['csak az <b>1.</b> pohárban', 'csak a <b>2.</b> pohárban', 'mindkettőben', 'egyikben sem'], 1,
+      '', '', async () => {
+        for (let k = 0; k < 3; k++){ const x = 230 + k * 32, y = 158;
+          if (RM){ moveTo(ba[k], x - 7, y); moveTo(so[k], x + 7, y); } else await Promise.all([glide(ba[k], x - 7, y, 600), glide(so[k], x + 7, y, 600)]); }
+        const f = c.querySelector('.fb'); f.innerHTML = f.innerHTML.replace(/<\/b>.*$/, '</b>') +
+          'Az 1. pohárban minden ion oldatban marad – a NaCl, KNO₃, NaNO₃, KCl mind oldódik → <b>nincs reakció</b>, csak ionkeverék. A 2.-ban a Ba²⁺ és a SO₄²⁻ <b>oldhatatlan BaSO₄</b>-ot ad → kiválik (csapadék). <b>Reakció csak akkor van, ha valami kilép az oldatból.</b>';
+      });
+  }});
+
+/* 11 – hajtóerő */
+STEPS.push({ eyebrow:'Csoportosíts!', title:'Mi viszi végbe a reakciót?', graded:true,
+  text:'Négy hajtóerő van: <b>víz</b>, <b>gáz</b>, <b>csapadék</b> vagy <b>gyengébb sav</b> keletkezik. Ha egyik sem – nincs reakció.',
+  render(c){
+    head(c, this);
+    classify(c, [{h:'Na₂CO₃ + HCl', cat:'gáz'}, {h:'AgNO₃ + NaCl', cat:'csapadék'}, {h:'NaOH + HCl', cat:'víz'}, {h:'CH₃COONa + HCl', cat:'gyengébb sav'}, {h:'NaCl + KNO₃', cat:'nincs'}, {h:'NH₄Cl + NaOH', cat:'gáz'}],
+      ['víz', 'gáz', 'csapadék', 'gyengébb sav', 'nincs'],
+      'Na₂CO₃ + 2 HCl → 2 NaCl + H₂O + <b>CO₂↑</b> (a szénsav elbomlik) · AgNO₃ + NaCl → <b>AgCl↓</b> · NaOH + HCl → NaCl + <b>H₂O</b> · CH₃COONa + HCl → NaCl + <b>CH₃COOH</b> (az erősebb sav kiszorítja a gyengébbet) · NH₄Cl + NaOH → NaCl + H₂O + <b>NH₃↑</b> · NaCl + KNO₃ → nincs.');
+  }});
+
+/* 12 – mólarány: jóslás */
+STEPS.push({ eyebrow:'Tippelj!', title:'Kevés a lúg – mi lesz?', graded:true,
+  text:'Kénsavhoz (H₂SO₄) csak <b>ugyanannyi mol</b> NaOH-t adunk (1 : 1). Melyik só keletkezik?',
+  render(c){
+    head(c, this);
+    choice(c, ['NaHSO₄ (nátrium-hidrogén-szulfát)', 'Na₂SO₄ (nátrium-szulfát)', 'nem keletkezik só'], 0,
+      'Egy mol NaOH <b>egy protont</b> visz el: H₂SO₄ + NaOH → <b>NaHSO₄</b> + H₂O. Ez <b>savanyú só</b> (maradt benne H). Kétszer annyi NaOH → mindkét proton elmegy → Na₂SO₄ (normál só). A következő lépésben kipróbálhatod a foszforsavval!',
+      'A NaOH-ból csak annyi van, hogy <b>egy</b> protont vigyen el: H₂SO₄ + NaOH → <b>NaHSO₄</b> + H₂O (savanyú só).');
+  }});
+
+/* 13 – mólarány: kísérlet */
+STEPS.push({ eyebrow:'Kísérletezz!', title:'A foszforsav lépcsője',
+  text:'Adj egyenként NaOH-t a foszforsavhoz! Minden mól NaOH egy protont visz el.',
+  render(c){
+    head(c, this);
+    const svg = scene(c, 360, 150, 'Foszforsav-molekula protonokkal');
+    const P = el('g', {}, svg); el('circle', {cx:180, cy:70, r:30, fill:'#f39c12'}, P); txt(P, 180, 70, 'PO₄', {'font-size':15, fill:'#fff'});
+    const hs = [[130, 40], [230, 40], [180, 122]].map(([x, y]) => { const g = el('g', {}, svg); moveTo(g, x, y); el('circle', {r:14, fill:'#fff', stroke:'#8a97ab', 'stroke-width':2}, g); txt(g, 0, 0, 'H⁺', {'font-size':11, fill:'#33415c'}); return g; });
+    const out = document.createElement('div'); out.className = 'sf'; c.appendChild(out);
+    const row = document.createElement('div'); row.className = 'row'; c.appendChild(row);
+    const S = [['H₃PO₄', 'foszforsav (még nem reagált)'], ['NaH₂PO₄', 'nátrium-dihidrogén-foszfát'], ['Na₂HPO₄', 'dinátrium-hidrogén-foszfát'], ['Na₃PO₄', 'nátrium-foszfát (normál só)']];
+    let n = 0;
+    const draw = () => { out.innerHTML = `<b>${S[n][0]}</b> <span style="color:var(--muted);font-size:.9rem">– ${S[n][1]}</span><br><span style="font-size:.85rem;color:var(--muted)">H₃PO₄ : NaOH = 1 : ${n}</span>`;
+      hs.forEach((h, k) => h.style.opacity = k < 3 - n ? 1 : .12); };
+    const b = document.createElement('button'); b.className = 'act main'; b.textContent = '+ 1 mol NaOH'; c.appendChild(b);
+    const rs = document.createElement('button'); rs.className = 'act'; rs.textContent = 'Újra'; c.appendChild(rs);
+    b.onclick = () => { if (n < 3){ n++; draw(); } b.disabled = n >= 3; };
+    rs.onclick = () => { n = 0; b.disabled = false; draw(); };
+    draw(); para(c, '<b>Szabály:</b> bázisfelesleg → normál só; savfelesleg → savanyú (hidrogén-) só. Ha a feladat nem ad arányt, a normál sót írjuk.');
+    setNext(true);
+  }});
+
+/* 14 – rendezés */
+STEPS.push({ eyebrow:'Rendezd!', title:'Magnézium-oxid + salétromsav', graded:true,
+  text:'A termékek már megvannak: Mg(NO₃)₂ és víz. Állítsd be az együtthatókat – a táblázat élőben számolja az atomokat.',
+  render(c){
+    head(c, this);
+    coefW(c, ['MgO', 'HNO3'], ['Mg(NO3)2', 'H2O'], { tip:'Nézd meg: hány NO₃ van a Mg(NO₃)₂-ben? Ennyi HNO₃ kell.', okT:'Sorrend: előbb a fém és a savmaradék (a só képletéből), utána a H a vízzel, végül ellenőrzésként az O.' });
+  }});
+
+/* 15 – teljes feladat */
+STEPS.push({ eyebrow:'Mind a hét lépés', title:'CO₂ + KOH, 1 : 1 arányban', graded:true,
+  text:'Most minden együtt: milyen anyagok? mi megy át? oxidációs szám? ionok? képlet? végbemegy-e? mólarány? Mi keletkezik?',
+  render(c){
+    head(c, this);
+    choice(c, ['KHCO₃', 'K₂CO₃ + H₂O', 'KHCO₃ + H₂O', 'K₂CO₃'], 0,
+      '1. CO₂ savas oxid („víz nélküli szénsav”), KOH bázis → reagálnak. 3. C: +4 marad → (hidrogén-)karbonát. 7. Arány 1 : 1 → csak <b>egy</b> proton megy el → <b>savanyú só</b>: CO₂ + KOH → <b>KHCO₃</b>. Itt víz sem keletkezik (számold meg: K, H, C, O mind rendben)!',
+      k => k === 1 ? 'Ez 1 : 2 arányban keletkezne (KOH-felesleg). 1 : 1 → <b>KHCO₃</b>.' : k === 2 ? 'Majdnem! Számold meg a H-t: CO₂ + KOH-ban 1 H van, a KHCO₃-ban is 1 → <b>víz nem keletkezik</b>.' : 'A K₂CO₃-hoz 2 KOH kellene, és víz is keletkezne. 1 : 1 → <b>KHCO₃</b>.');
+  }});
+
+/* 16 – hibakeresés */
+STEPS.push({ eyebrow:'Hibakeresés', title:'Rendezett – mégis hibás', graded:true,
+  text:'Egy tanuló ezt írta: <span class="chem">SO₃ + 2 NaOH → Na₂SO₃ + H₂O</span>. Az egyenlet rendezett. Mi a hiba?',
+  render(c){
+    head(c, this);
+    choice(c, ['a kén oxidációs száma megváltozott', 'a só képlete hibás (töltések)', 'hiányzik egy termék', 'nincs hiba'], 0,
+      'A SO₃-ban S: <b>+6</b>, a Na₂SO₃-ban <b>+4</b> lenne – redox nélkül ez lehetetlen (3. lépés). Helyesen: SO₃ + 2 NaOH → <b>Na₂SO₄</b> + H₂O. A SO₃ a kénsav oxidja → szulfát.',
+      'Számold ki a kén oxidációs számát mindkét oldalon: +6 → +4. Elektron nélkül ez nem változhat → <b>Na₂SO₄</b> a helyes.');
+  }});
+
+/* 17 – összegzés */
+STEPS.push({ eyebrow:'Összefoglalás', title:'A hét lépés',
+  render(c){
+    const g = STEPS.map((s, k) => s.graded ? k : -1).filter(k => k >= 0), ok = g.filter(k => firstTry[k]).length;
+    c.innerHTML = `<div class="end"><div class="eyebrow">Elsőre sikerült</div><div class="score">${ok} / ${g.length}</div></div>
+      <div class="sum">
+        <div><b>1. Milyen anyagok?</b> Fémes oldal (bázis, bázisos oxid) + nemfémes oldal (sav, savas oxid) → reagálnak.</div>
+        <div><b>2. Mi megy át?</b> H⁺ a savról a bázisra (OH⁻, O²⁻, NH₃, CO₃²⁻).</div>
+        <div><b>3. Oxidációs szám:</b> megmarad → ebből tudod a savmaradék-iont (SO₃ → szulfát).</div>
+        <div><b>4–5. Ionok, képlet:</b> a töltések összege 0; összetett ion → zárójel.</div>
+        <div><b>6. Végbemegy-e?</b> víz, gáz, csapadék vagy gyengébb sav – különben nincs reakció.</div>
+        <div><b>7. Mólarány, rendezés:</b> kevés bázis → savanyú só; rendezés: fém, savmaradék, H, végül O.</div>
+      </div>
+      <a class="act main" href="sb-gyakorlo.html" style="text-align:center;text-decoration:none">Jöhet a gyakorló – végtelen feladat →</a>
+      <button class="act" id="again">Újrakezdés</button>`;
+    $('#again').onclick = () => { firstTry = {}; i = 0; save(); render(); };
+    setNext(false, 'Kész');
+  }});
+
+/* =========================================================
+   Navigáció
+   ========================================================= */
+function render(){
+  const s = STEPS[i]; save();
+  const p = Math.round(i / (STEPS.length - 1) * 100);
+  $('#bar').style.width = p + '%'; $('.bar').setAttribute('aria-valuenow', p);
+  $('#backBtn').disabled = i === 0;
+  const m = $('#main'); m.innerHTML = '';
+  const c = document.createElement('section'); c.className = 'card'; m.appendChild(c);
+  s.render(c);
+  window.scrollTo({top:0});
+  const h = c.querySelector('h2'); if (h){ h.tabIndex = -1; h.focus({preventScroll:true}); }
+}
+$('#nextBtn').onclick = () => { if (i < STEPS.length - 1){ i++; render(); } };
+$('#backBtn').onclick = () => { if (i > 0){ i--; render(); } };
+i = Math.min(saved.i || 0, STEPS.length - 1);
+render();
+</script>
+</body>
+</html>

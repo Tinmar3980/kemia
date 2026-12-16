@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="kapu.js"></script>
+<title>Sav-bázis gyakorló</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b7a6a">
+<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tg.css">
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="back" href="index.html" aria-label="Vissza a menübe">←</a>
+  <h1>Sav-bázis gyakorló</h1>
+  <span class="score" id="score" aria-live="polite">0 / 0</span>
+  <button class="ib" id="theme" aria-label="Világos / sötét mód">◐</button>
+</div></header>
+<main>
+  <a class="learn" href="sb-megertes.html"><div><b>Előbb értsd meg: interaktív lecke</b><span>tippelj, építs, keverj · kb. 20 perc</span></div><i>→</i></a>
+  <div class="lv" aria-label="Szint">
+    <button data-lv="1">★ alapok</button>
+    <button data-lv="2">★★ reakciók</button>
+    <button data-lv="3">★★★ haladó</button>
+  </div>
+  <section class="card" id="card" aria-live="polite"></section>
+  <div class="foot">
+    <span>Hét lépés: 1. milyen anyagok? · 2. mi megy át? · 3. oxidációs szám · 4. ionok · 5. képlet, név · 6. végbemegy-e? · 7. rendezés.</span>
+    <span>Papíron: <a href="sb_elmelet.pdf" download>elmélet (PDF)</a> · <a href="sb_gyakorlo.pdf" download>feladatlap (PDF)</a></span>
+  </div>
+</main>
+<script src="kemia.js"></script>
+<script src="gyak-core.js"></script>
+<script>
+"use strict";
+const { pick, shuffle, saltFormula } = GYAK, F = CH.F;
+const uniq = opts => { const seen = new Set(); return opts.filter(o => !seen.has(o.h) && seen.add(o.h)); };
+
+/* ───────── adatok (Dóra elméleti lapja, 4. és 6. fejezet) ───────── */
+const CAT = {
+  Na: { f: "Na^+", z: 1, n: "nátrium", base: "NaOH", ox: "Na2O" }, K: { f: "K^+", z: 1, n: "kálium", base: "KOH", ox: "K2O" },
+  Li: { f: "Li^+", z: 1, n: "lítium", base: "LiOH", ox: "Li2O" }, NH4: { f: "NH4^+", z: 1, n: "ammónium", poly: true },
+  Ca: { f: "Ca^2+", z: 2, n: "kalcium", base: "Ca(OH)2", ox: "CaO" }, Mg: { f: "Mg^2+", z: 2, n: "magnézium", base: "Mg(OH)2", ox: "MgO" },
+  Ba: { f: "Ba^2+", z: 2, n: "bárium", base: "Ba(OH)2", ox: "BaO" }, Zn: { f: "Zn^2+", z: 2, n: "cink", base: "Zn(OH)2", ox: "ZnO" },
+  Cu: { f: "Cu^2+", z: 2, n: "réz(II)", base: "Cu(OH)2", ox: "CuO" }, Fe2: { f: "Fe^2+", z: 2, n: "vas(II)", base: "Fe(OH)2", ox: "FeO" },
+  Fe3: { f: "Fe^3+", z: 3, n: "vas(III)", base: "Fe(OH)3", ox: "Fe2O3" }, Al: { f: "Al^3+", z: 3, n: "alumínium", base: "Al(OH)3", ox: "Al2O3" },
+  Ag: { f: "Ag^+", z: 1, n: "ezüst" }, Pb: { f: "Pb^2+", z: 2, n: "ólom(II)" },
+};
+const AN = {
+  Cl: { f: "Cl^-", z: -1, n: "klorid", acid: "HCl", an: "sósav (hidrogén-klorid)" },
+  F: { f: "F^-", z: -1, n: "fluorid", acid: "HF", an: "hidrogén-fluorid" },
+  S: { f: "S^2-", z: -2, n: "szulfid", acid: "H2S", an: "kénhidrogén" },
+  NO3: { f: "NO3^-", z: -1, n: "nitrát", acid: "HNO3", an: "salétromsav", poly: true, el: "N", ox: 5, pair: "NO2" },
+  NO2: { f: "NO2^-", z: -1, n: "nitrit", acid: "HNO2", an: "salétromossav", poly: true, el: "N", ox: 3, pair: "NO3" },
+  SO4: { f: "SO4^2-", z: -2, n: "szulfát", acid: "H2SO4", an: "kénsav", poly: true, el: "S", ox: 6, pair: "SO3" },
+  SO3: { f: "SO3^2-", z: -2, n: "szulfit", acid: "H2SO3", an: "kénessav", poly: true, el: "S", ox: 4, pair: "SO4" },
+  CO3: { f: "CO3^2-", z: -2, n: "karbonát", acid: "H2CO3", an: "szénsav", poly: true, el: "C", ox: 4 },
+  PO4: { f: "PO4^3-", z: -3, n: "foszfát", acid: "H3PO4", an: "foszforsav", poly: true, el: "P", ox: 5 },
+  ClO: { f: "ClO^-", z: -1, n: "hipoklorit", acid: "HClO", an: "hipoklórossav", poly: true, el: "Cl", ox: 1, pair: "ClO3" },
+  ClO3: { f: "ClO3^-", z: -1, n: "klorát", acid: "HClO3", an: "klórsav", poly: true, el: "Cl", ox: 5, pair: "ClO4" },
+  ClO4: { f: "ClO4^-", z: -1, n: "perklorát", acid: "HClO4", an: "perklórsav", poly: true, el: "Cl", ox: 7, pair: "ClO3" },
+  Ac: { f: "CH3COO^-", z: -1, n: "acetát", acid: "CH3COOH", an: "ecetsav", poly: true },
+};
+const OXIDES = {
+  "bázisos": [["Na2O", "Na: +1, fém kis oxidációs számmal"], ["K2O", "K: +1"], ["CaO", "Ca: +2"], ["MgO", "Mg: +2"], ["BaO", "Ba: +2"], ["CuO", "Cu: +2, fém kis oxidációs számmal"], ["FeO", "Fe: +2"], ["Li2O", "Li: +1"]],
+  "savas": [["CO2", "C nemfém"], ["SO2", "S nemfém"], ["SO3", "S nemfém"], ["P4O10", "P nemfém"], ["N2O5", "N nemfém"], ["Cl2O7", "Cl nemfém"], ["CrO3", "Cr: +6 – fém, de NAGY oxidációs számmal!"], ["SiO2", "Si: savas oxid, bár vízzel nem reagál"]],
+  "amfoter": [["Al2O3", "Al: a fémek és nemfémek határán"], ["ZnO", "Zn: amfoter"], ["BeO", "Be: amfoter"]],
+  "közömbös": [["CO", "C: +2 – nemfém kis oxidációs számmal"], ["NO", "N: +2"], ["N2O", "N: +1"]],
+};
+const ACID_OX = [ // savas oxid → sav (összeadás módszer)
+  { ox: "CO2", w: 1, sum: "H2CO3", acid: "H2CO3", n: "szénsav", el: "C", v: 4 },
+  { ox: "SO2", w: 1, sum: "H2SO3", acid: "H2SO3", n: "kénessav", el: "S", v: 4, wrong: "H2SO4" },
+  { ox: "SO3", w: 1, sum: "H2SO4", acid: "H2SO4", n: "kénsav", el: "S", v: 6, wrong: "H2SO3" },
+  { ox: "N2O3", w: 1, sum: "H2N2O4", acid: "HNO2", n: "salétromossav", el: "N", v: 3, wrong: "HNO3", div: 2 },
+  { ox: "N2O5", w: 1, sum: "H2N2O6", acid: "HNO3", n: "salétromsav", el: "N", v: 5, wrong: "HNO2", div: 2 },
+  { ox: "P4O10", w: 6, sum: "H12P4O16", acid: "H3PO4", n: "foszforsav", el: "P", v: 5, wrong: "HPO3", div: 4 },
+  { ox: "Cl2O7", w: 1, sum: "H2Cl2O8", acid: "HClO4", n: "perklórsav", el: "Cl", v: 7, wrong: "HClO3", div: 2 },
+];
+const NOEXIST = new Set(["Al-CO3", "Al-SO3", "Al-S", "Al-ClO", "Al-NO2", "Fe3-CO3", "Fe3-SO3", "Fe3-S", "Fe3-ClO", "Fe3-NO2", "Cu-SO3", "Cu-ClO", "Ag-ClO", "Pb-ClO", "Zn-ClO", "Fe2-ClO", "Cu-CO3", "Fe2-NO2", "Ag-S"]);
+const saltName = (c, a) => `${CAT[c].n}-${AN[a].n}`;
+function counts(c, a) { const zc = CAT[c].z, za = -AN[a].z, g = CH.gcd(zc, za); return [za / g, zc / g]; }
+const SALT = (c, a) => { const [p, q] = counts(c, a); return saltFormula(CAT[c], AN[a], p, q); };
+
+/* ───────── ★ ALAPOK ───────── */
+function savmaradek() {
+  const keys = ["Cl", "S", "NO3", "NO2", "SO4", "SO3", "CO3", "PO4", "ClO", "ClO3", "ClO4", "Ac", "F"], k = pick(keys), a = AN[k];
+  const nH = -a.z, opts = [{ h: `<span class="ch">${F(a.f)}</span> (${a.n})`, ok: true }];
+  if (a.pair) opts.push({ h: `<span class="ch">${F(AN[a.pair].f)}</span> (${AN[a.pair].n})`, msg: `Ez a(z) ${F(AN[a.pair].acid)} savmaradéka. A központi atom oxidációs száma nem változhat: ${a.el} ${CH.sgn(a.ox)} marad.` });
+  const body = a.f.split("^")[0], wz = nH === 1 ? 2 : nH - 1;
+  opts.push({ h: `<span class="ch">${F(body + "^" + (wz === 1 ? "" : wz) + "-")}</span>`, msg: `A töltés = a leadott protonok száma: ${F(a.acid)} → ${nH} H⁺ → ${nH === 1 ? "1−" : nH + "−"}.` });
+  if (nH >= 2) { const hb = (nH === 3 ? "H2" : "H") + body.replace(/^H/, ""); opts.push({ h: `<span class="ch">${F(hb + "^-")}</span>`, msg: "Ez savanyú ion – még nem adta le az összes protonját." }); }
+  const filler = shuffle(keys.filter(x => x !== k && x !== a.pair)).slice(0, 2).map(x => ({ h: `<span class="ch">${F(AN[x].f)}</span> (${AN[x].n})`, msg: `Ez a(z) ${F(AN[x].acid)} savmaradéka.` }));
+  return { type: "choice", tag: "Savmaradék-ion", q: `Mi a(z) <span class="ch">${F(a.acid)}</span> (${a.an}) savmaradék-ionja, ha minden protonját leadta?`,
+    opts: uniq([...opts, ...filler]).slice(0, 4),
+    explain: `${F(a.acid)} → ${nH} H⁺ + <b>${F(a.f)}</b>. A töltés = a leadott protonok száma.${a.el ? ` A ${a.el} oxidációs száma ${CH.sgn(a.ox)} marad.` : ""} Név: <b>${a.n}</b>.`,
+    steps: [["Hány H van a savban?", `${F(a.acid)}: ${nH} leadható proton.`], ["Töltés", `Minden leadott H⁺ egy negatív töltést hagy hátra → ${nH}−.`]] };
+}
+function oxidJelleg() {
+  const cat = pick(Object.keys(OXIDES)), [ox, why] = pick(OXIDES[cat]);
+  const RULE = { "bázisos": "fém kis oxidációs számmal (+1, +2) → vízzel bázist ad, savval sót.", "savas": "nemfém, vagy fém nagy oxidációs számmal (+6, +7) → vízzel savat ad, bázissal sót.",
+    "amfoter": "a fémek és nemfémek határán → savval és bázissal is reagál.", "közömbös": "nemfém kis oxidációs számmal → se vízzel, se savval, se bázissal nem ad sót." };
+  return { type: "choice", tag: "Oxidok jellege", q: `Milyen jellegű oxid a <span class="ch">${F(ox)}</span>?`,
+    opts: ["bázisos", "savas", "amfoter", "közömbös"].map(c => ({ h: c + " oxid", ok: c === cat })),
+    explain: `<b>${F(ox)}: ${cat} oxid</b> – ${why}. Szabály: ${RULE[cat]}`,
+    steps: [["Fém vagy nemfém?", `Nézd meg az elemet a periódusos rendszerben (${why.split(",")[0]}).`], ["Oxidációs szám", "Fémnél: kicsi (+1, +2) → bázisos; nagy (+6, +7) → savas. Nemfémnél: kicsi (+1, +2) → lehet közömbös."]] };
+}
+function soKeplet() {
+  let c, a;
+  do { c = pick(Object.keys(CAT)); a = pick(["Cl", "S", "NO3", "SO4", "SO3", "CO3", "PO4", "ClO3", "Ac", "F"]); } while (NOEXIST.has(c + "-" + a));
+  const [p, q] = counts(c, a);
+  return { type: "salt", tag: "A só képlete", q: `Állítsd össze a <b>${saltName(c, a)}</b> képletét!`, cat: CAT[c], an: AN[a], name: saltName(c, a),
+    explain: `${p}·(${CH.sgn(CAT[c].z)}) + ${q}·(${CH.sgn(AN[a].z)}) = 0 → <b>${F(SALT(c, a))}</b>.${AN[a].poly && q > 1 ? " Az összetett ion egy egység → zárójel." : ""}`,
+    solution: F(SALT(c, a)),
+    steps: [["Ionok", `${CAT[c].n}: ${F(CAT[c].f)} · ${AN[a].n}: ${F(AN[a].f)}`], ["Keresztbe írás", `Az egyik ion töltésének számértéke a másik indexe: ${-AN[a].z} db ${F(CAT[c].f)}, ${CAT[c].z} db ${F(AN[a].f)} – majd egyszerűsíts!`]] };
+}
+function savOxidbol() {
+  if (Math.random() < 0.7) {
+    const o = pick(ACID_OX), opts = [{ h: `<span class="ch">${F(o.acid)}</span> (${o.n})`, ok: true }];
+    if (o.wrong) opts.push({ h: `<span class="ch">${F(o.wrong)}</span>`, msg: `Itt a ${o.el} oxidációs száma megváltozna – víz ezt nem tudja. ${o.el}: ${CH.sgn(o.v)} marad.` });
+    if (o.div) opts.push({ h: `<span class="ch">${F(o.sum)}</span>`, msg: `Az összeg jó, de ${o.div}-vel egyszerűsíteni kell (ennyi ${o.el}-atom van benne).` });
+    opts.push({ h: "nem reagál vízzel", msg: "A savas oxidok (a SiO₂ kivételével) vízzel savat adnak." });
+    return { type: "choice", tag: "Sav az oxidból", q: `Mi keletkezik? <span class="ch">${F(o.ox)} + ${o.w > 1 ? o.w + " " : ""}H₂O →</span> ?`, opts: uniq(opts),
+      explain: `Összeadás: ${F(o.ox)} + ${o.w > 1 ? o.w + " " : ""}H₂O = ${F(o.sum)}${o.div ? ` → ÷${o.div} → <b>${F(o.acid)}</b>` : ` = <b>${F(o.acid)}</b>`} (${o.n}). ${o.el}: ${CH.sgn(o.v)} → ${CH.sgn(o.v)}, nem változik.`,
+      steps: [["Összeadás", "Írd egymás mellé az oxid és a víz atomjait."], ["Egyszerűsítés", "Ha több központi atom van, oszd el annyival."], ["Ellenőrzés", "A központi atom oxidációs száma ugyanaz maradt?"]] };
+  }
+  const c = pick(["Na", "K", "Li", "Ca", "Ba"]), C = CAT[c], good = C.base;
+  const wrong = C.z === 1 ? `${C.f.split("^")[0]}(OH)2` : `${C.f.split("^")[0]}OH`;
+  return { type: "choice", tag: "Bázis az oxidból", q: `Mi keletkezik? <span class="ch">${F(C.ox)} + H₂O →</span> ?`,
+    opts: [{ h: `<span class="ch">${F(good)}</span>`, ok: true }, { h: `<span class="ch">${F(wrong)}</span>`, msg: `A ${C.n} oxidációs száma ${CH.sgn(C.z)} → ${C.z} db OH⁻ kell.` }, { h: `<span class="ch">${F(C.f.split("^")[0])} + H₂</span>`, msg: "Ez redoxireakció lenne – az oxid + víz reakcióban nincs elektronátadás." }, { h: "nem reagál vízzel", msg: "Az alkálifémek és a Ca, Sr, Ba oxidja vízzel bázist ad." }],
+    explain: `O²⁻ + H₂O → 2 OH⁻. ${C.n}: ${CH.sgn(C.z)} marad → <b>${F(good)}</b>. Rendezve: ${CH.eq([C.ox, "H2O"], [good], CH.balance([C.ox, "H2O"], [good]))}` };
+}
+
+/* ───────── ★★ MI KELETKEZIK? ───────── */
+const ACIDS = ["Cl", "NO3", "SO4", "PO4", "ClO4"];
+const AOX = { CO2: "CO3", SO2: "SO3", SO3: "SO4", N2O5: "NO3", P4O10: "PO4", Cl2O7: "ClO4", N2O3: "NO2" };
+function reaction() {
+  const r = Math.random();
+  if (r < 0.15) {                                   // nincs reakció
+    const P = pick([["NaOH", "KOH", "két bázis – azonos (fémes) oldal"], ["HCl", "HNO3", "két sav – azonos (nemfémes) oldal"], ["CO2", "SO2", "két savas oxid"],
+      ["CaO", "Na2O", "két bázisos oxid"], ["CO", "NaOH", "a CO közömbös oxid"], ["NO", "KOH", "az NO közömbös oxid"], ["SO3", "HCl", "savas oxid + sav – azonos oldal"],
+      ["MgO", "NaOH", "bázisos oxid + bázis – azonos oldal"], ["CO2", "H2SO4", "savas oxid + sav – azonos oldal"], ["N2O", "HCl", "az N₂O közömbös oxid"]]);
+    return { none: true, L: [P[0], P[1]], why: P[2] };
+  }
+  let c, a, L, kind;
+  if (r < 0.45) { c = pick(["Na", "K", "Li", "Ca", "Mg", "Ba", "Al", "Fe3", "Cu", "Zn"]); a = pick(ACIDS); kind = "bázis + sav"; L = [CAT[c].base, AN[a].acid]; }
+  else if (r < 0.7) { c = pick(["Na", "K", "Ca", "Mg", "Ba", "Cu", "Fe2", "Al", "Zn"]); a = pick(ACIDS); kind = "bázisos oxid + sav"; L = [CAT[c].ox, AN[a].acid]; }
+  else if (r < 0.88) { c = pick(["Na", "K", "Li", "Ca", "Ba"]); const o = pick(Object.keys(AOX)); a = AOX[o]; kind = "savas oxid + bázis"; L = [o, CAT[c].base]; }
+  else { c = pick(["Na", "K", "Li", "Ca", "Mg", "Ba"]); const o = pick(["CO2", "SO2", "SO3", "N2O5", "P4O10"]); a = AOX[o]; kind = "bázisos oxid + savas oxid"; L = [CAT[c].ox, o]; }
+  if (NOEXIST.has(c + "-" + a)) return reaction();
+  const salt = SALT(c, a), water = kind !== "bázisos oxid + savas oxid", R = water ? [salt, "H2O"] : [salt];
+  const co = CH.balance(L, R, 12);
+  return { L, R, co, c, a, salt, water, kind };
+}
+const KINDTXT = {
+  "bázis + sav": "H⁺ a savról az OH⁻-ionokra → víz keletkezik.",
+  "bázisos oxid + sav": "H⁺ a savról az oxidionra (O²⁻) → víz keletkezik.",
+  "savas oxid + bázis": "a savas oxid „víz nélküli sav”: úgy reagál, mintha a sava reagálna → só + víz.",
+  "bázisos oxid + savas oxid": "az O²⁻ a bázisos oxidról átkerül a savas oxidra – víz nem keletkezik." };
+const prod = arr => arr.map(F).join(" + ");
+function miKeletkezik() {
+  const x = reaction();
+  if (x.none) return { type: "choice", tag: "Mi keletkezik?", q: `Mi keletkezik? <span class="ch">${F(x.L[0])} + ${F(x.L[1])} →</span> ?`,
+    opts: shuffle([{ h: "nem megy végbe reakció", ok: true }, { h: "só + víz", msg: "Melyik lenne a sav, és melyik a bázis? " + x.why + "." }, { h: "csak víz", msg: x.why + "." }]),
+    explain: `<b>Nincs reakció:</b> ${x.why}. Csak a fémes oldal és a nemfémes oldal anyagai reagálnak egymással; a közömbös oxidok (CO, NO, N₂O) egyikkel sem.`,
+    steps: [["1. Milyen anyagok?", "Melyik oldalon áll az egyik, és melyiken a másik?"]] };
+  const C = CAT[x.c], A = AN[x.a], [p, q] = counts(x.c, x.a), w = x.water ? " + H₂O" : "";
+  const opts = [{ h: `<span class="ch">${F(x.salt)}${w}</span>`, ok: true }];
+  if (A.pair) opts.push({ h: `<span class="ch">${F(SALT(x.c, A.pair))}${w}</span>`, msg: `Az oxidációs szám nem változhat: ${A.el} ${CH.sgn(A.ox)} marad → ${A.n}, nem ${AN[A.pair].n}.` });
+  const [pp, qq] = p !== q ? [q, p] : (p === 1 ? [1, 2] : [1, 1]);
+  opts.push({ h: `<span class="ch">${F(saltFormula(C, A, pp, qq))}${w}</span>`, msg: `A só képletében a töltések összege 0: ${p}·(${CH.sgn(C.z)}) + ${q}·(${CH.sgn(A.z)}) = 0.` });
+  opts.push(x.water ? { h: `<span class="ch">${F(x.salt)}</span> (víz nélkül)`, msg: "A sav protonjai és a bázis OH⁻ / O²⁻ ionjai vízzé egyesülnek." }
+                    : { h: `<span class="ch">${F(x.salt)} + H₂O</span>`, msg: "Bázisos oxid + savas oxid: nincs H az anyagokban – az O²⁻ közvetlenül átkerül, víz nem keletkezik." });
+  opts.push({ h: "nem megy végbe reakció", msg: `Ellentétes oldal (${x.kind}) → reagálnak.` });
+  const step3 = A.el ? `${A.el}: ${CH.sgn(A.ox)} marad → ${A.n} (${F(A.f)}); ${C.n}: ${CH.sgn(C.z)} → ${F(C.f)}` : `${F(A.f)} (${A.n}); ${F(C.f)}`;
+  return { type: "choice", tag: "Mi keletkezik?", q: `Mi keletkezik? <span class="ch">${F(x.L[0])} + ${F(x.L[1])} →</span> ?`,
+    opts: uniq(opts).slice(0, 4),
+    explain: `<b>${CH.eq(x.L, x.R, x.co)}</b><br>${x.kind}: ${KINDTXT[x.kind]} ${step3}. Só: <b>${saltName(x.c, x.a)}</b>.`,
+    steps: [["1. Milyen anyagok?", `${x.kind} → ellentétes oldal, reagálnak.`], ["2. Mi megy át?", KINDTXT[x.kind]],
+      ["3. Oxidációs szám", step3], ["4–5. Ionok, képlet", `${p}·(${CH.sgn(C.z)}) + ${q}·(${CH.sgn(A.z)}) = 0 → ${F(x.salt)}`]] };
+}
+/* végbemegy-e: ionos csere, hajtóerő */
+const SOLU = (c, a) => {
+  if (["Na", "K", "NH4", "H"].includes(c)) return true;
+  if (["NO3", "Ac", "ClO3", "ClO4"].includes(a)) return true;
+  if (a === "Cl") return !["Ag", "Pb"].includes(c);
+  if (a === "SO4") return !["Ba", "Pb", "Ca", "Ag"].includes(c);
+  if (a === "OH") return ["Ba"].includes(c);
+  return false;                                   // CO3, PO4, S, SO3
+};
+const AVOID = new Set(["Ca-SO4", "Pb-Cl", "Ag-SO4", "Ca-OH", "Ag-OH", "Fe3-CO3", "Fe3-SO3", "Fe3-S", "Cu-CO3", "Cu-SO3", "Zn-SO3", "Ag-SO3", "Zn-OH", "Al-OH", "Ag-PO4", "Pb-OH", "Mg-SO3"]);
+const REAG = [ // [képlet, kation, anion]
+  ["NaCl", "Na", "Cl"], ["KCl", "K", "Cl"], ["KNO3", "K", "NO3"], ["NaNO3", "Na", "NO3"], ["Na2SO4", "Na", "SO4"], ["K2SO4", "K", "SO4"], ["MgSO4", "Mg", "SO4"],
+  ["CuSO4", "Cu", "SO4"], ["ZnSO4", "Zn", "SO4"], ["BaCl2", "Ba", "Cl"], ["Ba(NO3)2", "Ba", "NO3"], ["AgNO3", "Ag", "NO3"], ["CaCl2", "Ca", "Cl"],
+  ["Na2CO3", "Na", "CO3"], ["K2CO3", "K", "CO3"], ["K3PO4", "K", "PO4"], ["Na2S", "Na", "S"], ["Na2SO3", "Na", "SO3"], ["CH3COONa", "Na", "Ac"],
+  ["NH4Cl", "NH4", "Cl"], ["FeCl3", "Fe3", "Cl"], ["Pb(NO3)2", "Pb", "NO3"], ["Cu(NO3)2", "Cu", "NO3"],
+  ["HCl", "H", "Cl"], ["HNO3", "H", "NO3"], ["H2SO4", "H", "SO4"], ["NaOH", "Na", "OH"], ["KOH", "K", "OH"]];
+const ION = { H: { f: "H^+", z: 1 }, OH: { f: "OH^-", z: -1, poly: true } };
+const cI = c => CAT[c] || ION[c], aI = a => AN[a] || ION[a];
+const sform = (c, a) => { if (c === "H") return a === "OH" ? "H2O" : AN[a].acid; const C = cI(c), A = aI(a), g = CH.gcd(C.z, -A.z); return saltFormula(C, A, -A.z / g, C.z / g); };
+function vegbemegy() {
+  let r1, r2, res;
+  const want = pick(["víz", "gáz", "gáz", "csapadék", "csapadék", "csapadék", "gyengébb sav", "nincs", "nincs"]);
+  for (;;) {
+    r1 = pick(REAG); r2 = pick(REAG);
+    if (r1 === r2 || r1[1] === r2[1] || r1[2] === r2[2]) continue;
+    if (r1[1] === "H" && r2[1] === "H") continue;
+    if (AVOID.has(r1[1] + "-" + r2[2]) || AVOID.has(r2[1] + "-" + r1[2])) continue;
+    if ((r1[1] === "H" && r2[2] === "PO4") || (r2[1] === "H" && r1[2] === "PO4")) continue;   // savanyú foszfátok – vitatható, kihagyjuk   // sima közömbösítés: a ★★ „mi keletkezik” része
+    res = drive(r1, r2); if (res && res.kind === want) break;
+  }
+  const ans = res.kind, labels = { "víz": "víz keletkezik", "gáz": "gáz távozik", "csapadék": "csapadék válik ki", "gyengébb sav": "gyengébb sav keletkezik", "nincs": "nem megy végbe" };
+  return { type: "choice", tag: "Végbemegy-e?", q: `Összeöntjük: <span class="ch">${F(r1[0])} + ${F(r2[0])}</span>. Végbemegy-e a reakció, és mi a hajtóereje?`,
+    opts: Object.keys(labels).map(k => ({ h: labels[k], ok: k === ans })),
+    explain: res.text, steps: [["Ionok", `${F(r1[0])}: ${F(cI(r1[1]).f)}, ${F(aI(r1[2]).f)} · ${F(r2[0])}: ${F(cI(r2[1]).f)}, ${F(aI(r2[2]).f)}`],
+      ["Új párok", `Cseréld meg a partnereket: ${F(sform(r1[1], r2[2]))} és ${F(sform(r2[1], r1[2]))}.`], ["Hajtóerő?", "Kilép-e valami: víz, gáz, csapadék, gyengébb sav? Nézd meg az oldhatósági szabályt!"]] };
+}
+function drive(r1, r2) {
+  const [h, s] = r1[1] === "H" ? [r1, r2] : r2[1] === "H" ? [r2, r1] : [null, null];
+  const sideB = r1[2] === "OH" ? r1 : r2[2] === "OH" ? r2 : null;
+  const eqT = (L, R, marks) => { const co = CH.balance(L, R, 10); return co ? CH.eq(L, R, co, "→", marks) : null; };
+  if (h) {
+    const gas = { CO3: ["CO2", "szénsav → H₂O + CO₂"], SO3: ["SO2", "kénessav → H₂O + SO₂"], S: ["H2S", "kénhidrogén-gáz"] }[s[2]];
+    const salt = sform(s[1], h[2]);
+    if (s[2] === "OH") return { kind: "víz", text: `<b>${eqT([s[0], h[0]], [salt, "H2O"])}</b><br>Közömbösítés: H⁺ + OH⁻ → H₂O – a víz alig disszociál, ez a hajtóerő.` };
+    if (gas) { const R = gas[0] === "H2S" ? [salt, "H2S"] : [salt, "H2O", gas[0]]; return { kind: "gáz", text: `<b>${eqT([h[0], s[0]], R, { [gas[0]]: "↑" })}</b><br>Gáz távozik (${gas[1]}).` }; }
+    if (s[2] === "Ac") return { kind: "gyengébb sav", text: `<b>${eqT([s[0], h[0]], [salt, "CH3COOH"])}</b><br>Az erősebb sav kiszorítja a gyengébbet (ecetsav).` };
+    if (!SOLU(s[1], h[2])) return { kind: "csapadék", text: `<b>${eqT([s[0], h[0]], [salt, AN[s[2]].acid], { [salt]: "↓" })}</b><br>${F(salt)} csapadék.` };
+    return { kind: "nincs", text: `<b>Nem megy végbe</b>: ${F(salt)} és ${F(AN[s[2]].acid)} – minden ion oldatban marad (erős sav, oldódó só).` };
+  }
+  if (sideB) {
+    const o = sideB === r1 ? r2 : r1, salt = sform(sideB[1], o[2]), hyd = sform(o[1], "OH");
+    if (o[1] === "NH4") return { kind: "gáz", text: `<b>${eqT([o[0], sideB[0]], [salt, "H2O", "NH3"], { NH3: "↑" })}</b><br>Ammóniagáz távozik (szúrós szag).` };
+    if (!SOLU(o[1], "OH")) return { kind: "csapadék", text: `<b>${eqT([o[0], sideB[0]], [hyd, salt], { [hyd]: "↓" })}</b><br>${F(hyd)} csapadék.` };
+    return { kind: "nincs", text: `<b>Nem megy végbe</b>: minden ion oldatban marad.` };
+  }
+  const n1 = sform(r1[1], r2[2]), n2 = sform(r2[1], r1[2]), s1 = SOLU(r1[1], r2[2]), s2 = SOLU(r2[1], r1[2]);
+  if (s1 && s2) return { kind: "nincs", text: `<b>Nem megy végbe</b>: ${F(n1)} és ${F(n2)} is oldódik – az oldat csak ionok keveréke.` };
+  if (!s1 && !s2) return null;                      // kettős csapadék – kihagyjuk
+  const pr = !s1 ? n1 : n2;
+  return { kind: "csapadék", text: `<b>${eqT([r1[0], r2[0]], [n1, n2], { [pr]: "↓" })}</b><br>${F(pr)} csapadék válik ki – ${pr.startsWith("Ag") ? "az ezüst-halogenidek" : pr.startsWith("Ba") || pr.startsWith("Pb") ? "a BaSO₄/PbSO₄ és a karbonátok, foszfátok" : "a Na⁺, K⁺, NH₄⁺-on kívüli karbonátok, foszfátok, szulfidok"} nem oldódnak.` };
+}
+
+/* ───────── ★★★ MÓLARÁNY, RENDEZÉS, HIBAKERESÉS ───────── */
+const LADDER = {
+  H3PO4: { n: "foszforsav", steps: [["H2PO4", "dihidrogén-foszfát"], ["HPO4", "hidrogén-foszfát", "di"], ["PO4", "foszfát"]] },
+  H2SO4: { n: "kénsav", steps: [["HSO4", "hidrogén-szulfát"], ["SO4", "szulfát"]] },
+  CO2: { n: "szén-dioxid", steps: [["HCO3", "hidrogén-karbonát"], ["CO3", "karbonát"]], oxide: true },
+  SO2: { n: "kén-dioxid", steps: [["HSO3", "hidrogén-szulfit"], ["SO3", "szulfit"]], oxide: true },
+  H2S: { n: "kénhidrogén", steps: [["HS", "hidrogén-szulfid"], ["S", "szulfid"]] },
+};
+function molarany() {
+  const acid = pick(Object.keys(LADDER)), L = LADDER[acid], m = pick(["Na", "K"]), M = m, base = CAT[m].base, k = 1 + Math.floor(Math.random() * L.steps.length);
+  const saltOf = j => { const z = j + 1 + (acid === "H3PO4" ? 0 : 0); const an = L.steps[j][0]; const q = acid === "H3PO4" ? [1, 2, 3][j] : [1, 2][j];
+    return { f: (q > 1 ? M + q : M) + an, name: (L.steps[j][2] ? (m === "Na" ? "dinátrium" : "dikálium") : CAT[m].n) + "-" + L.steps[j][1] }; };
+  const good = saltOf(k - 1);
+  const Lf = [acid, base], tryR = [[good.f, "H2O"], [good.f]];
+  let co, R; for (const r of tryR) { co = CH.balance(Lf, r, 6); if (co && co.L[0] === 1 && co.L[1] === k) { R = r; break; } }
+  const opts = L.steps.map((_, j) => { const s = saltOf(j); return { h: `<span class="ch">${F(s.f)}</span> (${s.name})`, ok: j === k - 1, msg: j < k - 1 ? `Ez kevesebb bázisnál keletkezne (1 : ${j + 1}). Itt ${k} mol ${F(base)} ${k} protont visz el.` : `Ehhez több bázis kellene (1 : ${j + 1}).` }; });
+  if (L.steps.length === 2) opts.push({ h: "nem keletkezik só", msg: "Sav (vagy savas oxid) + bázis mindig sót ad." });
+  return { type: "choice", tag: "Mólarány", q: `<span class="ch">${F(acid)}</span> (${L.n}) és <span class="ch">${F(base)}</span> reagál, <b>1 : ${k}</b> anyagmennyiség-arányban. Melyik só keletkezik?`,
+    opts, explain: `<b>${CH.eq(Lf, R, co)}</b><br>${k} mol bázis → ${k} proton távozik${k === L.steps.length ? " (az összes) → normál só" : " → savanyú (hidrogén-) só"}: <b>${good.name}</b>.`,
+    steps: [["Hány proton?", `${F(acid)}${L.oxide ? ` (vízzel ${acid === "CO2" ? "H₂CO₃" : "H₂SO₃"})` : ""}: ${L.steps.length} lépcső.`], ["Lépcső", `Minden mól ${F(base)} egy protont visz el → 1 : ${k} = ${k} proton.`]] };
+}
+function rendezes() {
+  let x; do { x = Math.random() < 0.75 ? reaction() : null; if (!x) { const acid = pick(["H3PO4", "H2SO4"]), base = pick(["NaOH", "KOH", "Ca(OH)2", "Ba(OH)2"]); x = null;
+      const c = { NaOH: "Na", KOH: "K", "Ca(OH)2": "Ca", "Ba(OH)2": "Ba" }[base], a = acid === "H3PO4" ? "PO4" : "SO4"; const L = [base, acid], R = [SALT(c, a), "H2O"]; x = { L, R, co: CH.balance(L, R, 12) }; } }
+  while (x.none || !x.co || [...x.co.L, ...x.co.R].every(v => v === 1));
+  return { type: "coef", tag: "Rendezés", q: "Rendezd az egyenletet! Állítsd be az együtthatókat.", left: x.L, right: x.R,
+    explain: `<b>${CH.eq(x.L, x.R, x.co)}</b>`, solution: CH.eq(x.L, x.R, x.co),
+    coefTip: "Előbb a fémet és a savmaradék-iont egyeztesd (a só képlete alapján), a H-t és az O-t a vízzel a végén.",
+    steps: [["1. A só", "Hány fémion és hány savmaradék-ion van a só egy képletében? Ennyi bázis/oxid és sav kell."], ["2. Víz", "A H-atomokat a vízzel egyenlítsd ki."], ["3. Ellenőrzés", "Az O-t számold meg utoljára."]] };
+}
+function hibakereses() {
+  let x; do { x = reaction(); } while (x.none || !AN[x.a].pair && Math.random() < 0.4);
+  const C = CAT[x.c], A = AN[x.a], [p, q] = counts(x.c, x.a);
+  const types = []; if (A.pair) types.push("ox"); if (p !== q) types.push("keplet"); if (x.water) types.push("viz");
+  if ([...x.co.L, ...x.co.R].some(v => v > 1)) types.push("rendez");
+  if (!types.length) return hibakereses();
+  const t = pick(types); let L = x.L, R = x.R.slice(), co = x.co, wrongEq;
+  if (t === "ox") { R[0] = SALT(x.c, A.pair); co = CH.balance(L, R, 12); }
+  if (t === "keplet") { R[0] = saltFormula(C, A, q, p); co = CH.balance(L, R, 12); }
+  if (t === "viz") { R = [x.salt]; co = CH.balance(L, R, 12); }
+  if (t === "rendez") co = { L: L.map(() => 1), R: R.map(() => 1) };
+  wrongEq = co ? CH.eq(L, R, co) : CH.eq(L, R, null);
+  const lab = { ox: "megváltozott egy oxidációs szám (rossz savmaradék-ion)", keplet: "a só képlete hibás (a töltések összege nem 0)", viz: "hiányzik egy termék (víz)", rendez: "nincs rendezve (az atomok száma nem egyezik)" };
+  const why = { ox: `${A.el}: ${CH.sgn(A.ox)} kell, hogy maradjon → ${A.n}.`, keplet: `${p}·(${CH.sgn(C.z)}) + ${q}·(${CH.sgn(A.z)}) = 0 → ${F(x.salt)}.`, viz: "A H⁺ és az OH⁻ / O²⁻ vízzé egyesül.", rendez: "Számold meg az atomokat a két oldalon." };
+  return { type: "choice", tag: "Hibakeresés", q: `Egy tanuló ezt írta: <span class="ch">${wrongEq}</span>. Mi a hiba?`,
+    opts: Object.keys(lab).map(k => ({ h: lab[k], ok: k === t })), explain: `${why[t]} Helyesen: <b>${CH.eq(x.L, x.R, x.co)}</b>` };
+}
+
+GYAK.start({ key: "tg-sb", topic: "Sav-bázis", gens: {
+  1: [savmaradek, savmaradek, oxidJelleg, soKeplet, soKeplet, savOxidbol],
+  2: [miKeletkezik, miKeletkezik, miKeletkezik, vegbemegy, vegbemegy],
+  3: [molarany, rendezes, rendezes, hibakereses, miKeletkezik],
+}});
+window.__SB = { reaction, miKeletkezik, vegbemegy, molarany, rendezes, hibakereses, savmaradek, oxidJelleg, soKeplet, savOxidbol, drive, REAG };
+</script>
+</body>
+</html>
