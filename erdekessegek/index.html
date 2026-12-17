@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="kapu.js"></script>
+<title>Érdekességek</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b7a6a">
+<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tg/tg.css">
+<style>
+.hello{margin:4px 0 14px}
+.hello h2{font:800 1.45rem/1.2 Sora,system-ui,sans-serif;letter-spacing:-.02em}
+.hello p{color:var(--muted);margin-top:4px}
+.topic{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px;border-top:5px solid var(--c)}
+.topic .k{font:600 .7rem "JetBrains Mono",monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--c)}
+.topic h3{font:800 1.25rem Sora,system-ui,sans-serif;letter-spacing:-.01em;margin:2px 0 4px}
+.topic p{color:var(--muted);font-size:.92rem}
+.cover{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);margin:10px 0 4px}
+.rounds{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.rounds span{font-size:.8rem;font-weight:700;border-radius:99px;padding:4px 10px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.plist{display:grid;gap:8px;margin-top:12px}
+.pl{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:14px;padding:10px 13px;background:var(--bg);min-height:52px}
+.pl:hover{border-color:var(--c)}
+.pl b{display:block}.pl span{font-size:.8rem;color:var(--muted)}
+.pl i{font-style:normal;margin-left:auto;color:var(--c);font-weight:700;font-size:.85rem;flex:none}
+.pl.main{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--bg))}
+.tip{font-size:.85rem;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="back" href="../index.html#erdekessegek" aria-label="Vissza a főoldalra">←</a>
+  <h1>Érdekességek</h1>
+  <button class="ib" id="theme" aria-label="Világos / sötét mód">◐</button>
+  <button class="ib" onclick="erdKilep()" aria-label="Kilépés" title="Kilépés" style="width:auto;padding:0 10px;font-weight:700;font-size:.85rem">Kilépés</button>
+</div></header>
+<main>
+  <div class="hello"><h2>Kémia, ami meglep</h2><p>Játékos kvízek és érdekességek órára – kivetítésre készítve.</p></div>
+
+  <section class="topic" style="--c:#e4572e" aria-labelledby="k1">
+    <div class="k">2. osztály · csapatjáték</div>
+    <h3 id="k1">Kémia, ahogy még nem láttad</h3>
+    <p>Öt körös csapatkvíz meglepő tényekkel, valódi fotókkal és beépített visszaszámlálóval. Kb. 40–45 perc.</p>
+    <img class="cover" src="kviz_borito.jpg" alt="A kvíz címdiája: öt kör – Igaz vagy kamu?, Ki vagyok?, Mi fog történni?, A lehetetlen sztori, Becslős döntő" width="960" height="540" loading="lazy">
+    <div class="rounds"><span>1 · Igaz vagy kamu?</span><span>2 · Ki vagyok?</span><span>3 · Mi fog történni?</span><span>4 · A lehetetlen sztori</span><span>5 · Becslős döntő</span></div>
+    <div class="plist">
+      <a class="pl main" href="Kemia_2o_jatekos_kviz.pptx" download><div><b>Prezentáció (PowerPoint)</b><span>52 dia · 8,7 MB · a számlálók maguktól indulnak</span></div><i>letöltés ↓</i></a>
+      <a class="pl" href="Kemia_2o_jatekos_kviz_valaszlap.pdf" target="_blank" rel="noopener"><div><b>Válaszlap</b><span>1 oldal · csapatonként egy példány</span></div><i>megnyitás ↗</i></a>
+    </div>
+    <p class="tip">Vetítés: PowerPointban diavetítés módban (F5). A „Ki vagyok?” körben a nyomok kattintásra jönnek.</p>
+  </section>
+</main>
+<script>
+(function () {
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  var t = get("tg-theme"); if (t) document.documentElement.dataset.theme = t;
+  document.getElementById("theme").onclick = function () {
+    var cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    var nx = cur === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = nx; try { localStorage.setItem("tg-theme", nx); } catch (e) {}
+  };
+})();
+</script>
+</body>
+</html>
