@@ -28,6 +28,15 @@
 .pdfs{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:.85rem}
 .pdfs a{color:var(--c);font-weight:700}
 .prog{font:600 .72rem "JetBrains Mono",monospace;color:var(--muted)}
+.print{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px;border-top:5px solid var(--accent)}
+.print h3{font:800 1.2rem Sora,system-ui,sans-serif;margin-bottom:4px}
+.print p{color:var(--muted);font-size:.9rem}
+.plist{display:grid;gap:8px;margin-top:12px}
+.pl{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:14px;padding:10px 13px;background:var(--bg);min-height:52px}
+.pl:hover{border-color:var(--accent)}
+.pl b{display:block}.pl span{font-size:.8rem;color:var(--muted)}
+.pl i{font-style:normal;margin-left:auto;color:var(--accent);font-weight:700;font-size:.85rem;flex:none}
+.pl.all{border-color:var(--accent);background:var(--accent-bg)}
 </style>
 </head>
 <body>
@@ -40,6 +49,19 @@
 <main>
   <div class="hello"><h2>Melyik témát gyakorlod ma?</h2><p>Minden témánál: <b>1.</b> előbb az interaktív lecke (megérteni), <b>2.</b> utána a gyakorló (begyakorolni, könnyűtől a nehézig).</p></div>
 
+  <section class="print" aria-labelledby="ph1">
+    <h3 id="ph1">🖨 Nyomtatnivalók</h3>
+    <p>Koppints rá: megnyílik a PDF, onnan nyomtatható (vagy menthető).</p>
+    <div class="plist">
+      <a class="pl all" href="feladatlapok_egyben.pdf" target="_blank" rel="noopener"><div><b>Mind a 3 feladatlap egyben</b><span>pH + sav-bázis + redox · 12 oldal</span></div><i>megnyitás ↗</i></a>
+      <a class="pl" href="pH_gyakorlo.pdf" target="_blank" rel="noopener"><div><b>pH-számítás – feladatlap</b><span>4 oldal</span></div><i>↗</i></a>
+      <a class="pl" href="sb_gyakorlo.pdf" target="_blank" rel="noopener"><div><b>Sav-bázis – feladatlap</b><span>4 oldal</span></div><i>↗</i></a>
+      <a class="pl" href="redox_gyakorlo.pdf" target="_blank" rel="noopener"><div><b>Redox – feladatlap</b><span>4 oldal</span></div><i>↗</i></a>
+      <a class="pl" href="sb_elmelet.pdf" target="_blank" rel="noopener"><div><b>Sav-bázis – elmélet</b><span>9 oldal · jegyzetmargóval</span></div><i>↗</i></a>
+      <a class="pl" href="redox_elmelet.pdf" target="_blank" rel="noopener"><div><b>Redox – elmélet</b><span>9 oldal · jegyzetmargóval</span></div><i>↗</i></a>
+    </div>
+  </section>
+
   <section class="topic" style="--c:#d7263d">
     <div class="k">1. téma</div><h3>pH-számítás</h3>
     <p>Erős és gyenge savak, lúgok, összeöntés, puffer, sóhidrolízis.</p>
@@ -47,7 +69,7 @@
       <a class="go" href="ph-megertes.html"><span class="n">1</span><div><b>Interaktív lecke</b><span>tippelj, húzz, cseppents · kb. 15 perc</span></div><i>→</i></a>
       <a class="go" href="ph-gyakorlo.html"><span class="n">2</span><div><b>Számolós gyakorló</b><span>végtelen feladat · 3 szint <em class="prog" data-k="tg-ph"></em></span></div><i>→</i></a>
     </div>
-    <div class="pdfs"><a href="pH_gyakorlo.pdf" download>feladatlap (PDF)</a></div>
+    <div class="pdfs"><a href="pH_gyakorlo.pdf" target="_blank" rel="noopener">feladatlap (PDF)</a></div>
   </section>
 
   <section class="topic" style="--c:#0b7a6a">
@@ -57,7 +79,7 @@
       <a class="go" href="sb-megertes.html"><span class="n">1</span><div><b>Interaktív lecke</b><span>17 lépés · kb. 20 perc</span></div><i>→</i></a>
       <a class="go" href="sb-gyakorlo.html"><span class="n">2</span><div><b>Gyakorló</b><span>végtelen feladat · 3 szint <em class="prog" data-k="tg-sb"></em></span></div><i>→</i></a>
     </div>
-    <div class="pdfs"><a href="sb_elmelet.pdf" download>elmélet (PDF)</a><a href="sb_gyakorlo.pdf" download>feladatlap (PDF)</a></div>
+    <div class="pdfs"><a href="sb_elmelet.pdf" target="_blank" rel="noopener">elmélet (PDF)</a><a href="sb_gyakorlo.pdf" target="_blank" rel="noopener">feladatlap (PDF)</a></div>
   </section>
 
   <section class="topic" style="--c:#3a7bd5">
@@ -67,7 +89,7 @@
       <a class="go" href="redox-megertes.html"><span class="n">1</span><div><b>Interaktív lecke</b><span>16 lépés · kb. 20 perc</span></div><i>→</i></a>
       <a class="go" href="redox-gyakorlo.html"><span class="n">2</span><div><b>Gyakorló</b><span>végtelen feladat · 3 szint <em class="prog" data-k="tg-rx"></em></span></div><i>→</i></a>
     </div>
-    <div class="pdfs"><a href="redox_elmelet.pdf" download>elmélet (PDF)</a><a href="redox_gyakorlo.pdf" download>feladatlap (PDF)</a></div>
+    <div class="pdfs"><a href="redox_elmelet.pdf" target="_blank" rel="noopener">elmélet (PDF)</a><a href="redox_gyakorlo.pdf" target="_blank" rel="noopener">feladatlap (PDF)</a></div>
   </section>
 </main>
 <script>
